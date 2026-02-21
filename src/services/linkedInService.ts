@@ -1,14 +1,46 @@
 import { useCVStore } from '../store/useCVStore';
 
-export interface ProxycurlResponse {
-    full_name: string;
-    headline: string;
-    summary: string;
-    experiences?: any[];
-    education?: any[];
-    skills?: string[];
-    // ... más campos
+// Tipado de respuesta de Fresh LinkedIn Scraper API (RapidAPI)
+interface LinkedInApiExperience {
+    title: string;
+    description: string;
+    location: string;
+    date: { start: string; end: string };
+    company: { name: string };
 }
+
+interface LinkedInApiEducation {
+    degree: string;
+    field_of_study: string;
+    date: { start: string; end: string };
+    school: { name: string };
+}
+
+interface LinkedInApiSkill {
+    name: string;
+}
+
+interface LinkedInApiResponse {
+    success: boolean;
+    message: string;
+    data: {
+        first_name: string;
+        last_name: string;
+        full_name: string;
+        headline: string;
+        location: { city: string };
+        bio?: string;
+        experiences?: { data: LinkedInApiExperience[] };
+        educations?: { data: LinkedInApiEducation[] };
+        skills?: { data: LinkedInApiSkill[] };
+    };
+}
+
+// Extrae el 'username' de una URL de LinkedIn (linkedin.com/in/username)
+const extractUsername = (url: string): string | null => {
+    const match = url.match(/linkedin\.com\/in\/([\w-]+)/i);
+    return match ? match[1] : null;
+};
 
 export const fetchLinkedInProfile = async (url: string) => {
     const linkedInRegex = /^(http(s)?:\/\/)?([\w]+\.)?linkedin\.com\/(pub|in|profile)\/([-a-zA-Z0-9]+)\/*/;
@@ -16,15 +48,19 @@ export const fetchLinkedInProfile = async (url: string) => {
         throw new Error('La URL introducida no parece ser un perfil válido de LinkedIn.');
     }
 
+    const username = extractUsername(url);
+    if (!username) {
+        throw new Error('No se pudo extraer el usuario de la URL proporcionada.');
+    }
+
     const apiKey = import.meta.env.VITE_LINKEDIN_API_KEY;
 
     if (!apiKey) {
+        // Modo Mock si no hay API Key
         console.warn("No VITE_LINKEDIN_API_KEY found. Using mock data.");
         return new Promise((resolve) => {
             setTimeout(() => {
                 const store = useCVStore.getState();
-
-                // Reset old data context
                 store.experience.forEach(e => store.removeExperience(e.id));
                 store.education.forEach(e => store.removeEducation(e.id));
 
@@ -35,30 +71,9 @@ export const fetchLinkedInProfile = async (url: string) => {
                     email: 'jane.imported@example.com',
                     phone: '(555) 123-4567'
                 });
-
-                store.addExperience({
-                    position: 'Senior Software Engineer',
-                    company: 'TechCorp',
-                    startDate: 'Enero 2020',
-                    endDate: 'Presente',
-                    description: '- Liderazgo técnico del equipo de frontend.\n- Migración de aplicación monolítica a micro-frontends reduciendo tiempos de carga en un 40%.\n- Implementación de CI/CD pipelines.'
-                });
-
-                store.addExperience({
-                    position: 'Desarrollador Web Full Stack',
-                    company: 'WebSolutions Inc.',
-                    startDate: 'Marzo 2016',
-                    endDate: 'Diciembre 2019',
-                    description: '- Desarrollo de e-commerce sobre pasarela de pagos REST.\n- Optimización de base de datos PostgreSQL, mejorando queries lentas un 300%.'
-                });
-
-                store.addEducation({
-                    degree: 'Ingeniería en Ciencias de la Computación',
-                    institution: 'Universidad Tecnológica Libre',
-                    startDate: '2011',
-                    endDate: '2015'
-                });
-
+                store.addExperience({ position: 'Senior Software Engineer', company: 'TechCorp', startDate: 'Enero 2020', endDate: 'Presente', description: '- Liderazgo técnico del equipo de frontend.\n- Migración de monolítico a micro-frontends.' });
+                store.addExperience({ position: 'Desarrollador Web Full Stack', company: 'WebSolutions Inc.', startDate: 'Marzo 2016', endDate: 'Diciembre 2019', description: '- Desarrollo de e-commerce.\n- Optimización de base de datos PostgreSQL.' });
+                store.addEducation({ degree: 'Ingeniería en Ciencias de la Computación', institution: 'Universidad Tecnológica Libre', startDate: '2011', endDate: '2015' });
                 store.setSkills(['React', 'TypeScript', 'Node.js', 'AWS', 'PostgreSQL', 'Docker', 'GraphQL', 'Tailwind CSS']);
 
                 resolve(true);
@@ -66,35 +81,81 @@ export const fetchLinkedInProfile = async (url: string) => {
         });
     }
 
+    // Llamada real via proxy de Vite (sortea CORS)
     try {
-        const apiEndpoint = `https://nubela.co/proxycurl/api/v2/linkedin`;
-        const response = await fetch(`${apiEndpoint}?url=${encodeURIComponent(url)}`, {
+        const params = new URLSearchParams({
+            username,
+            include_experiences: 'true',
+            include_skills: 'true',
+            include_educations: 'true',
+            include_bio: 'true',
+        });
+
+        const response = await fetch(`/api/linkedin?${params.toString()}`, {
             method: 'GET',
             headers: {
-                'Authorization': `Bearer ${apiKey}`,
-                'Content-Type': 'application/json'
+                'x-rapidapi-host': import.meta.env.VITE_RAPIDAPI_HOST,
+                'x-rapidapi-key': apiKey,
             }
         });
 
         if (!response.ok) {
-            if (response.status === 404) throw new Error('Perfil no encontrado (¿es privado?)');
-            if (response.status === 401) throw new Error('API Key inválida o expirada.');
-            throw new Error('Error al conectar con la API de LinkedIn.');
+            if (response.status === 401 || response.status === 403) throw new Error('API Key inválida o sin permisos.');
+            if (response.status === 404) throw new Error('Perfil no encontrado. Revisa que la URL sea correcta.');
+            throw new Error(`Error del servidor (${response.status}). Inténtalo de nuevo.`);
         }
 
-        const data: ProxycurlResponse = await response.json();
+        const result: LinkedInApiResponse = await response.json();
 
+        if (!result.success || !result.data) {
+            throw new Error(result.message || 'La API no devolvió datos para este perfil.');
+        }
+
+        const { data } = result;
         const store = useCVStore.getState();
+
+        // Limpiar datos previos
         store.experience.forEach(e => store.removeExperience(e.id));
         store.education.forEach(e => store.removeEducation(e.id));
 
+        // Mapear Información Personal
         store.setPersonalInfo({
-            name: data.full_name || '',
+            name: data.full_name || `${data.first_name} ${data.last_name}`.trim(),
             title: data.headline || '',
-            summary: data.summary || '',
+            summary: data.bio || '',
+            email: '',
+            phone: '',
         });
 
-        // Mapeos adicionales serían construidos aquí basados en la respuesta real de Proxycurl
+        // Mapear Experiencias
+        if (data.experiences?.data) {
+            data.experiences.data.forEach((exp) => {
+                store.addExperience({
+                    position: exp.title || '',
+                    company: exp.company?.name || '',
+                    startDate: exp.date?.start || '',
+                    endDate: exp.date?.end || '',
+                    description: exp.description || '',
+                });
+            });
+        }
+
+        // Mapear Educación
+        if (data.educations?.data) {
+            data.educations.data.forEach((edu) => {
+                store.addEducation({
+                    degree: [edu.degree, edu.field_of_study].filter(Boolean).join(' - '),
+                    institution: edu.school?.name || '',
+                    startDate: edu.date?.start || '',
+                    endDate: edu.date?.end || '',
+                });
+            });
+        }
+
+        // Mapear Skills
+        if (data.skills?.data) {
+            store.setSkills(data.skills.data.map((s) => s.name).filter(Boolean));
+        }
 
         return true;
     } catch (error: any) {
