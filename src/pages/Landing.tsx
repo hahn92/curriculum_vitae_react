@@ -46,8 +46,8 @@ export default function Landing() {
         try {
             await parseLinkedInExport(selectedFiles);
             navigate('/editor');
-        } catch (err: any) {
-            setError(err.message || 'Error al procesar los archivos.');
+        } catch (err: unknown) {
+            setError(err instanceof Error ? err.message : 'Error al procesar los archivos.');
         } finally {
             setIsLoading(false);
         }
