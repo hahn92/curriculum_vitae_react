@@ -9,10 +9,14 @@ import {
   Trash2,
   ArrowLeft,
   Layout,
+  Palette,
 } from 'lucide-react';
+import { useState } from 'react';
+import TemplateSelector from './TemplateSelector';
 import { templates } from './templates';
 
 export default function EditorForm() {
+  const [isSelectorOpen, setIsSelectorOpen] = useState(false);
   const {
     personalInfo,
     setPersonalInfo,
@@ -28,14 +32,15 @@ export default function EditorForm() {
     addSkill,
     removeSkill,
     templateId,
-    setTemplate,
   } = useCVStore();
+
+  const currentTemplate = templates.find((t) => t.id === templateId) || templates[0];
 
   return (
     <aside className="w-full md:w-[400px] bg-white dark:bg-neutral-900 p-6 rounded-3xl shadow-xl flex flex-col gap-8 border border-neutral-200 dark:border-neutral-800 overflow-y-auto">
       {/* Cabecera */}
       <div className="flex justify-between items-center pb-2 border-b border-neutral-100 dark:border-neutral-800">
-        <h2 className="text-2xl font-black">Editor de CV</h2>
+        <h2 className="text-2xl font-black text-neutral-900 dark:text-white">Editor de CV</h2>
         <Link
           to="/"
           className="p-2 text-neutral-500 hover:text-indigo-500 hover:bg-indigo-500/10 rounded-full transition-colors"
@@ -45,28 +50,32 @@ export default function EditorForm() {
         </Link>
       </div>
 
-      {/* Selector de Plantilla */}
+      {/* Selector de Plantilla (V2 - Modal) */}
       <section className="flex flex-col gap-4">
         <div className="flex items-center gap-2 text-indigo-500">
-          <Layout className="w-5 h-5" />
+          <Palette className="w-5 h-5" />
           <h3 className="text-lg font-bold">Plantilla de Diseño</h3>
         </div>
-        <div className="grid grid-cols-1 gap-3">
-          {templates.map((t) => (
-            <button
-              key={t.id}
-              onClick={() => setTemplate(t.id)}
-              className={`flex items-center gap-4 p-3 rounded-2xl border-2 transition-all ${
-                templateId === t.id
-                  ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-500/10'
-                  : 'border-neutral-100 dark:border-neutral-800 hover:border-neutral-200 dark:hover:border-neutral-700 text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-200'
-              }`}
-            >
-              <div className={`w-10 h-10 rounded-lg ${t.thumbnailColor} shadow-inner shrink-0`} />
-              <span className="font-bold text-sm">{t.name}</span>
-            </button>
-          ))}
-        </div>
+
+        <button
+          onClick={() => setIsSelectorOpen(true)}
+          className="group relative flex items-center gap-4 p-4 rounded-2xl border-2 border-indigo-100 dark:border-neutral-800 hover:border-indigo-500 transition-all text-left bg-indigo-50/30 dark:bg-neutral-800/30"
+        >
+          <div
+            className={`w-12 h-12 rounded-xl ${currentTemplate.thumbnailColor} shadow-inner shrink-0 group-hover:scale-110 transition-transform`}
+          />
+          <div className="flex-1">
+            <p className="text-xs font-bold text-indigo-500 uppercase tracking-wider mb-0.5">
+              Diseño Actual
+            </p>
+            <p className="font-black text-neutral-900 dark:text-white">{currentTemplate.name}</p>
+          </div>
+          <div className="p-2 bg-indigo-600 text-white rounded-lg shadow-lg group-hover:rotate-12 transition-transform">
+            <Layout className="w-4 h-4" />
+          </div>
+        </button>
+
+        <TemplateSelector isOpen={isSelectorOpen} onClose={() => setIsSelectorOpen(false)} />
       </section>
 
       {/* Información Personal */}
