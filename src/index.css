@@ -6,15 +6,33 @@
    Estilos de Impresión / Descarga PDF
    ══════════════════════════════════════ */
 @media print {
-  /* Configuración de página A4 con márgenes para evitar cortes abruptos */
+  /* Configuración de página A4 con márgenes en 0 para permitir que los fondos de color 
+     (como la barra lateral) cubran toda la página sin bordes blancos cuando el usuario 
+     selecciona 'Márgenes: Ninguno' al imprimir. */
   @page {
     size: A4 portrait;
-    margin: 12mm 0;
+    margin: 0;
   }
 
-  /* La primera página no tiene margen superior para mantener el header continuo */
-  @page :first {
-    margin-top: 0;
+  /* Hack para evitar que el texto quede pegado al borde superior de la hoja en los 
+     saltos de página. En Chrome, el margin-top se ignora tras un salto de página, 
+     pero el border-top se conserva. Un borde transparente compensado con margen 
+     negativo otorga espacio exacto al iniciar nueva página sin romper el diseño.
+     Se aplica a todos los niveles de contenido (secciones, elementos de iteración 
+     dentro de grid/flex, columnas) para asegurar que la página 2 en adelante 
+     siempre tenga espacio superior. */
+  #cv-preview section,
+  #cv-preview section>div>div,
+  #cv-preview aside>div,
+  #cv-preview aside>ul>li,
+  #cv-preview aside>div>ul>li,
+  /* Agregar hacks directos para componentes grid/flex (Modern, Minimalist, etc) */
+  #cv-preview>div>div>div>section,
+  #cv-preview>div>div>div>section>div>div {
+    border-top: 12mm solid transparent !important;
+    margin-top: -12mm !important;
+    background-clip: padding-box !important;
+    page-break-inside: avoid;
   }
 
   html,
@@ -58,11 +76,20 @@
     box-shadow: none !important;
     border-radius: 0 !important;
     margin: 0 !important;
-    page-break-inside: avoid;
   }
 
-  /* Evitar cortes de página dentro de secciones */
-  section {
+  /* Evitar cortes de página dentro de los elementos individuales 
+     pero permitir saltos de página entre secciones */
+  .grid > div > section,
+  .flex > div > section,
+  #cv-preview section {
     page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  /* Asegurar que el Grid no restrinja la altura máxima en impresión */
+  .grid {
+    display: grid !important;
+    page-break-inside: auto;
   }
 }

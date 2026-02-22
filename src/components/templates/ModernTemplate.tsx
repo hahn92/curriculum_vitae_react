@@ -5,7 +5,7 @@ export default function ModernTemplate() {
   const { personalInfo, experience, education, skills } = useCVStore();
 
   return (
-    <div className="w-full h-full flex flex-col font-sans">
+    <div className="w-full min-h-full flex flex-col font-sans print:block print:h-auto print:min-h-0 print:overflow-visible">
       {/* Header */}
       <header className="bg-neutral-900 text-white p-10 flex flex-col gap-4">
         <div>
@@ -33,7 +33,7 @@ export default function ModernTemplate() {
       </header>
 
       {/* Body - 2 columnas */}
-      <div className="flex-1 p-10 grid grid-cols-1 md:grid-cols-[2fr_1fr] gap-10">
+      <div className="flex-1 print:flex-none print:h-auto print:block p-10 grid grid-cols-1 md:grid-cols-[2fr_1fr] gap-10 items-start">
         {/* Columna Principal */}
         <div className="flex flex-col gap-8">
           {personalInfo.summary && (
