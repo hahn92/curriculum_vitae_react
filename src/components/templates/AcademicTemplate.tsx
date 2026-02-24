@@ -4,7 +4,7 @@ export default function AcademicTemplate() {
   const { personalInfo, experience, education, skills } = useCVStore();
 
   return (
-    <div className="w-full h-full flex flex-col font-serif bg-white p-16 text-neutral-900">
+    <div className="w-full min-h-full flex flex-col font-serif bg-white p-16 text-neutral-900 print:block print:h-auto print:min-h-0 print:overflow-visible">
       {/* Header Académico Clásico */}
       <header className="flex flex-col items-center text-center gap-4 mb-12 border-b-2 border-neutral-900 pb-8">
         <h1 className="text-4xl font-bold uppercase tracking-widest">

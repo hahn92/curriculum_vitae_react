@@ -5,8 +5,8 @@ export default function DeveloperTemplate() {
   const { personalInfo, experience, education, skills } = useCVStore();
 
   return (
-    <div className="w-full h-full flex flex-col font-mono bg-zinc-950 text-zinc-300 print:bg-white print:text-zinc-900 p-8 md:p-12 border-l-4 border-emerald-500">
-      {/* Header */}
+    <div className="w-full min-h-full flex flex-col font-mono bg-zinc-950 text-zinc-300 print:bg-white print:text-zinc-900 p-8 md:p-12 border-l-4 border-emerald-500 print:block print:h-auto print:min-h-0 print:overflow-visible">
+      {/* Terminal Header */}
       <header className="mb-10 flex flex-col gap-4">
         <div>
           <h1 className="text-4xl md:text-5xl font-black tracking-tighter text-emerald-400 print:text-emerald-700 mb-2">

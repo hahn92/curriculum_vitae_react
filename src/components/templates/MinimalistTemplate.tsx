@@ -5,7 +5,7 @@ export default function MinimalistTemplate() {
   const { personalInfo, experience, education, skills } = useCVStore();
 
   return (
-    <div className="w-full h-full flex flex-col font-serif bg-white p-12 text-neutral-800">
+    <div className="w-full min-h-full flex flex-col font-serif bg-white p-12 text-neutral-800 print:block print:h-auto print:min-h-0 print:overflow-visible">
       {/* Header Simple */}
       <header className="flex flex-col items-center text-center gap-6 border-b pb-10 mb-10 border-neutral-200">
         <h1 className="text-5xl font-light tracking-wide text-neutral-900">
@@ -50,17 +50,17 @@ export default function MinimalistTemplate() {
             </h3>
             <div className="flex flex-col gap-10">
               {experience.map((exp) => (
-                <div key={exp.id} className="grid grid-cols-[120px_1fr] gap-8">
-                  <span className="text-xs font-bold text-neutral-400 mt-1 uppercase">
+                <div key={exp.id} className="flex gap-8 print:flex-row">
+                  <span className="text-xs font-bold text-neutral-400 mt-1 uppercase w-[120px] shrink-0">
                     {exp.startDate} – {exp.endDate}
                   </span>
-                  <div className="flex flex-col gap-2">
+                  <div className="flex flex-col gap-2 flex-1">
                     <h4 className="text-xl font-medium text-neutral-900">{exp.position}</h4>
                     <span className="text-base font-medium text-neutral-500 italic">
                       {exp.company}
                     </span>
                     {exp.description && (
-                      <p className="text-neutral-600 leading-relaxed text-sm mt-1">
+                      <p className="text-neutral-600 leading-relaxed text-sm mt-1 whitespace-pre-wrap">
                         {exp.description}
                       </p>
                     )}
@@ -71,9 +71,9 @@ export default function MinimalistTemplate() {
           </section>
         )}
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-12 print:flex print:flex-row print:items-start">
           {education.length > 0 && (
-            <section>
+            <section className="print:flex-1">
               <h3 className="text-xs font-bold text-neutral-400 uppercase tracking-[0.3em] mb-6">
                 Formación
               </h3>
@@ -92,7 +92,7 @@ export default function MinimalistTemplate() {
           )}
 
           {skills.length > 0 && (
-            <section>
+            <section className="print:flex-1">
               <h3 className="text-xs font-bold text-neutral-400 uppercase tracking-[0.3em] mb-6">
                 Habilidades
               </h3>

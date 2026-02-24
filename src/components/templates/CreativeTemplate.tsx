@@ -5,7 +5,7 @@ export default function CreativeTemplate() {
   const { personalInfo, experience, education, skills } = useCVStore();
 
   return (
-    <div className="w-full h-full flex flex-col font-sans bg-white overflow-hidden">
+    <div className="w-full min-h-full flex flex-col font-sans bg-white overflow-hidden print:block print:h-auto print:min-h-0 print:overflow-visible">
       {/* Círculo decorativo de fondo */}
       <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-500 rounded-full -mr-32 -mt-32 opacity-10" />
 

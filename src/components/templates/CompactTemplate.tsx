@@ -4,7 +4,7 @@ export default function CompactTemplate() {
   const { personalInfo, experience, education, skills } = useCVStore();
 
   return (
-    <div className="w-full h-full flex flex-col font-sans bg-white p-8 text-neutral-900 text-[12px]">
+    <div className="w-full min-h-full flex flex-col font-sans bg-white p-8 text-neutral-900 text-[12px] print:block print:h-auto print:min-h-0 print:overflow-visible">
       {/* Header Compacto de dos columnas */}
       <header className="flex justify-between items-start border-b-2 border-neutral-800 pb-4 mb-6">
         <div>
