@@ -48,9 +48,9 @@ export default function MinimalistTemplate() {
             <h3 className="text-xs font-bold text-neutral-400 uppercase tracking-[0.3em] mb-6">
               Experiencia Profesional
             </h3>
-            <div className="flex flex-col gap-10">
+            <ul className="flex flex-col gap-10">
               {experience.map((exp) => (
-                <div key={exp.id} className="flex gap-8 print:flex-row">
+                <li key={exp.id} className="flex gap-8 print:flex-row">
                   <span className="text-xs font-bold text-neutral-400 mt-1 uppercase w-[120px] shrink-0">
                     {exp.startDate} – {exp.endDate}
                   </span>
@@ -65,50 +65,54 @@ export default function MinimalistTemplate() {
                       </p>
                     )}
                   </div>
-                </div>
+                </li>
               ))}
-            </div>
+            </ul>
           </section>
         )}
 
-        <div className="print-margin-safe grid grid-cols-1 md:grid-cols-2 gap-12 print:flex print:flex-row print:items-start">
-          {education.length > 0 && (
-            <section className="print:flex-1">
-              <h3 className="text-xs font-bold text-neutral-400 uppercase tracking-[0.3em] mb-6">
-                Formación
-              </h3>
-              <div className="flex flex-col gap-6">
-                {education.map((edu) => (
-                  <div key={edu.id} className="flex flex-col gap-1">
-                    <h4 className="text-base font-bold text-neutral-900">{edu.degree}</h4>
-                    <span className="text-sm text-neutral-600 italic">{edu.institution}</span>
-                    <span className="text-xs font-medium text-neutral-400 mt-1">
-                      {edu.startDate} – {edu.endDate}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
+        {(education.length > 0 || skills.length > 0) && (
+          <section>
+            <div className="print-margin-safe grid grid-cols-1 md:grid-cols-2 gap-12 print:flex print:flex-row print:items-start">
+              {education.length > 0 && (
+                <article className="print:flex-1">
+                  <h3 className="text-xs font-bold text-neutral-400 uppercase tracking-[0.3em] mb-6">
+                    Formación
+                  </h3>
+                  <ul className="flex flex-col gap-6">
+                    {education.map((edu) => (
+                      <li key={edu.id} className="flex flex-col gap-1">
+                        <h4 className="text-base font-bold text-neutral-900">{edu.degree}</h4>
+                        <span className="text-sm text-neutral-600 italic">{edu.institution}</span>
+                        <span className="text-xs font-medium text-neutral-400 mt-1">
+                          {edu.startDate} – {edu.endDate}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </article>
+              )}
 
-          {skills.length > 0 && (
-            <section className="print:flex-1">
-              <h3 className="text-xs font-bold text-neutral-400 uppercase tracking-[0.3em] mb-6">
-                Habilidades
-              </h3>
-              <div className="flex flex-wrap gap-x-6 gap-y-3">
-                {skills.map((skill, index) => (
-                  <span
-                    key={index}
-                    className="text-sm font-medium text-neutral-700 border-b border-neutral-200 pb-1"
-                  >
-                    {skill}
-                  </span>
-                ))}
-              </div>
-            </section>
-          )}
-        </div>
+              {skills.length > 0 && (
+                <article className="print:flex-1">
+                  <h3 className="text-xs font-bold text-neutral-400 uppercase tracking-[0.3em] mb-6">
+                    Habilidades
+                  </h3>
+                  <ul className="flex flex-wrap gap-x-6 gap-y-3">
+                    {skills.map((skill, index) => (
+                      <li
+                        key={index}
+                        className="text-sm font-medium text-neutral-700 border-b border-neutral-200 pb-1"
+                      >
+                        {skill}
+                      </li>
+                    ))}
+                  </ul>
+                </article>
+              )}
+            </div>
+          </section>
+        )}
       </div>
     </div>
   );

@@ -40,9 +40,9 @@ export default function CompactTemplate() {
               <h3 className="text-[10px] font-black uppercase tracking-widest text-neutral-400 mb-3">
                 Experiencia
               </h3>
-              <div className="flex flex-col gap-4">
+              <ul className="flex flex-col gap-4">
                 {experience.map((exp) => (
-                  <div key={exp.id} className="flex flex-col gap-1">
+                  <li key={exp.id} className="flex flex-col gap-1">
                     <div className="flex justify-between font-bold">
                       <span className="text-neutral-900 uppercase">{exp.position}</span>
                       <span className="text-neutral-500 whitespace-nowrap ml-4">
@@ -51,9 +51,9 @@ export default function CompactTemplate() {
                     </div>
                     <span className="font-semibold text-neutral-600 italic">{exp.company}</span>
                     <p className="text-neutral-600 leading-tight mt-1">{exp.description}</p>
-                  </div>
+                  </li>
                 ))}
-              </div>
+              </ul>
             </section>
           )}
         </div>
@@ -66,14 +66,14 @@ export default function CompactTemplate() {
               <h3 className="text-[10px] font-black uppercase tracking-widest text-neutral-400 mb-3 border-b border-neutral-100 pb-1">
                 Habilidades
               </h3>
-              <div className="grid grid-cols-2 gap-y-1.5 gap-x-4">
+              <ul className="grid grid-cols-2 gap-y-1.5 gap-x-4">
                 {skills.map((skill, index) => (
-                  <div key={index} className="flex items-center gap-1.5">
+                  <li key={index} className="flex items-center gap-1.5">
                     <div className="w-1 h-1 bg-neutral-300 rounded-full" />
                     <span className="font-medium text-neutral-700">{skill}</span>
-                  </div>
+                  </li>
                 ))}
-              </div>
+              </ul>
             </section>
           )}
 
@@ -83,17 +83,17 @@ export default function CompactTemplate() {
               <h3 className="text-[10px] font-black uppercase tracking-widest text-neutral-400 mb-3 border-b border-neutral-100 pb-1">
                 Educación
               </h3>
-              <div className="flex flex-col gap-3">
+              <ul className="flex flex-col gap-3">
                 {education.map((edu) => (
-                  <div key={edu.id} className="flex flex-col gap-0.5">
+                  <li key={edu.id} className="flex flex-col gap-0.5">
                     <h4 className="font-bold text-neutral-900 leading-tight">{edu.degree}</h4>
                     <p className="text-[11px] font-medium text-neutral-500">{edu.institution}</p>
                     <span className="text-[10px] text-neutral-400 italic">
                       {edu.startDate} – {edu.endDate}
                     </span>
-                  </div>
+                  </li>
                 ))}
-              </div>
+              </ul>
             </section>
           )}
         </div>
