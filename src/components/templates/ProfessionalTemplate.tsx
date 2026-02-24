@@ -4,7 +4,7 @@ export default function ProfessionalTemplate() {
   const { personalInfo, experience, education, skills } = useCVStore();
 
   return (
-    <div className="w-full h-full flex font-sans text-slate-800">
+    <div className="w-full min-h-full flex font-sans text-slate-800 print:h-auto print:min-h-0 print:overflow-visible">
       {/* Sidebar Coloreado */}
       <aside className="w-[280px] bg-slate-900 text-slate-100 flex flex-col gap-8 p-8 shrink-0">
         <div className="flex flex-col gap-6">

@@ -28,11 +28,29 @@
   #cv-preview aside>div>ul>li,
   /* Agregar hacks directos para componentes grid/flex (Modern, Minimalist, etc) */
   #cv-preview>div>div>div>section,
-  #cv-preview>div>div>div>section>div>div {
+  #cv-preview>div>div>div>section>div>div,
+  .print-margin-safe {
     border-top: 12mm solid transparent !important;
     margin-top: -12mm !important;
     background-clip: padding-box !important;
     page-break-inside: avoid;
+  }
+
+  /* Excepción para CompactTemplate: 
+     El margin negativo colapsa el layout flex y causa solapamientos ('overlaps'). 
+     Se reemplaza exclusivamente por el hack ::before para este template. */
+  .compact-template section {
+    border-top: none !important;
+    margin-top: 0 !important;
+    overflow: visible !important;
+  }
+
+  .compact-template section::before {
+    content: '';
+    display: block;
+    height: 12mm;
+    margin-top: -12mm;
+    visibility: hidden;
   }
 
   html,

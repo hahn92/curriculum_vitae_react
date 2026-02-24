@@ -71,7 +71,7 @@ export default function MinimalistTemplate() {
           </section>
         )}
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-12 print:flex print:flex-row print:items-start">
+        <div className="print-margin-safe grid grid-cols-1 md:grid-cols-2 gap-12 print:flex print:flex-row print:items-start">
           {education.length > 0 && (
             <section className="print:flex-1">
               <h3 className="text-xs font-bold text-neutral-400 uppercase tracking-[0.3em] mb-6">

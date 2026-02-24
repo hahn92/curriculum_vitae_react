@@ -5,7 +5,7 @@ export default function ExecutiveTemplate() {
   const { personalInfo, experience, education, skills } = useCVStore();
 
   return (
-    <div className="w-full min-h-full flex flex-col font-sans bg-white p-8 text-neutral-900 text-[12px] print:block print:h-auto print:min-h-0 print:overflow-visible">
+    <div className="w-full min-h-full flex flex-col font-serif bg-slate-50 text-slate-900 border-t-8 border-slate-900 print:block print:h-auto print:min-h-0 print:overflow-visible">
       {/* Header */}
       <header className="p-12 pb-8 flex flex-col gap-6">
         <div>
