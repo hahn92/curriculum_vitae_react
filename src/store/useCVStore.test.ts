@@ -79,4 +79,68 @@ describe('useCVStore', () => {
     store.removeSkill('React');
     expect(useCVStore.getState().skills).not.toContain('React');
   });
+
+  it('debería cambiar el template', () => {
+    const store = useCVStore.getState();
+
+    store.setTemplate('classic');
+    expect(useCVStore.getState().templateId).toBe('classic');
+
+    store.setTemplate('modern');
+    expect(useCVStore.getState().templateId).toBe('modern');
+  });
+
+  it('updateExperience solo debería modificar el item con el id correcto', () => {
+    const store = useCVStore.getState();
+    store.addExperience({
+      position: 'Dev A',
+      company: 'CompA',
+      startDate: '2020',
+      endDate: '2021',
+      description: '',
+    });
+    store.addExperience({
+      position: 'Dev B',
+      company: 'CompB',
+      startDate: '2021',
+      endDate: '2022',
+      description: '',
+    });
+
+    const state = useCVStore.getState();
+    const idA = state.experience[0].id;
+    const idB = state.experience[1].id;
+
+    store.updateExperience(idA, { position: 'Lead A' });
+
+    const updated = useCVStore.getState().experience;
+    expect(updated.find((e) => e.id === idA)?.position).toBe('Lead A');
+    expect(updated.find((e) => e.id === idB)?.position).toBe('Dev B');
+  });
+
+  it('updateEducation solo debería modificar el item con el id correcto', () => {
+    const store = useCVStore.getState();
+    store.addEducation({
+      degree: 'Grado A',
+      institution: 'InstA',
+      startDate: '2010',
+      endDate: '2014',
+    });
+    store.addEducation({
+      degree: 'Grado B',
+      institution: 'InstB',
+      startDate: '2015',
+      endDate: '2019',
+    });
+
+    const state = useCVStore.getState();
+    const idA = state.education[0].id;
+    const idB = state.education[1].id;
+
+    store.updateEducation(idA, { degree: 'Master A' });
+
+    const updated = useCVStore.getState().education;
+    expect(updated.find((e) => e.id === idA)?.degree).toBe('Master A');
+    expect(updated.find((e) => e.id === idB)?.degree).toBe('Grado B');
+  });
 });
