@@ -1,0 +1,10 @@
+# Scripts de instalación aprobados explícitamente.
+#
+# pnpm no ejecuta los `postinstall` de las dependencias por defecto: son el
+# vector clásico de la cadena de suministro. Cada entrada de aquí es una
+# excepción revisada a mano, y el diff de este fichero deja constancia.
+#
+# esbuild: su `install.js` enlaza el binario nativo de la plataforma. Sin él
+# vite no puede compilar.
+allowBuilds:
+  esbuild: true

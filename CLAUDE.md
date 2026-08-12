@@ -5,12 +5,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Commands
 
 ```bash
-npm run dev          # Start development server
-npm run build        # TypeScript compile + production build
-npm run lint         # Run ESLint
-npm run preview      # Preview production build
-npm run test         # Run tests with Vitest
-npm run test:coverage # Run tests with coverage
+pnpm run dev          # Start development server
+pnpm run build        # TypeScript compile + production build
+pnpm run lint         # Run ESLint
+pnpm run preview      # Preview production build
+pnpm run test         # Run tests with Vitest
+pnpm run test:coverage # Run tests with coverage
 ```
 
 > **Note:** Pre-commit hooks (Husky) run lint-staged, full lint, and test coverage on every commit.

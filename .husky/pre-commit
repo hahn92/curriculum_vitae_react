@@ -1,3 +1,4 @@
-npx lint-staged
-npm run lint
-npm run test:coverage
+# lint-staged es devDependency: `pnpm exec` usa el binario local, sin red.
+pnpm exec lint-staged
+pnpm run lint
+pnpm run test:coverage
