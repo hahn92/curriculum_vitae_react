@@ -1,130 +1,168 @@
-import { useCVStore } from '../store/useCVStore';
+import { useCVStore, type CVContent } from '../store/useCVStore';
+import { parseCSV } from './csv';
+
+type Row = Record<string, string>;
 
 /**
- * Parsea un texto CSV en un array de objetos.
- * Maneja celdas con comas dentro de comillas.
+ * Ficheros de la exportación de LinkedIn que se usan, por nombre normalizado
+ * (sin extensión, sin sufijo " (1)" del navegador, solo letras en minúscula).
+ * Se compara el nombre exacto: con "contiene", `Profile Summary.csv` o
+ * `Job Applicant Saved Skills.csv` se tomaban por `Profile.csv` o `Skills.csv`.
  */
-const parseCSV = (text: string): Record<string, string>[] => {
-    const lines = text.trim().split('\n');
-    if (lines.length < 2) return [];
+const LINKEDIN_FILES = {
+  profile: 'profile',
+  positions: 'positions',
+  education: 'education',
+  skills: 'skills',
+  emails: 'emailaddresses',
+  phones: 'phonenumbers',
+} as const;
 
-    const headers = lines[0].split(',').map(h => h.trim().replace(/^"|"$/g, ''));
+type LinkedInFile = keyof typeof LINKEDIN_FILES;
 
-    return lines.slice(1).map(line => {
-        // Parseo robusto: respeta comas dentro de comillas
-        const values: string[] = [];
-        let current = '';
-        let inQuotes = false;
-        for (const char of line) {
-            if (char === '"') {
-                inQuotes = !inQuotes;
-            } else if (char === ',' && !inQuotes) {
-                values.push(current.trim());
-                current = '';
-            } else {
-                current += char;
-            }
-        }
-        values.push(current.trim());
+export interface CSVSource {
+  name: string;
+  text: string;
+}
 
-        return headers.reduce<Record<string, string>>((obj, header, i) => {
-            obj[header] = (values[i] || '').replace(/^"|"$/g, '');
-            return obj;
-        }, {});
-    });
+const normalizeFileName = (name: string) =>
+  name
+    .toLowerCase()
+    .replace(/\.csv$/, '')
+    .replace(/\s*\(\d+\)$/, '')
+    .replace(/[^a-z]/g, '');
+
+/** Primer valor no vacío entre varias cabeceras alternativas (inglés / español). */
+const pick = (row: Row, ...headers: string[]) =>
+  headers.map((h) => row[h]).find((value) => value) ?? '';
+
+const MONTHS_ES: Record<string, string> = {
+  jan: 'Ene',
+  feb: 'Feb',
+  mar: 'Mar',
+  apr: 'Abr',
+  may: 'May',
+  jun: 'Jun',
+  jul: 'Jul',
+  aug: 'Ago',
+  sep: 'Sep',
+  oct: 'Oct',
+  nov: 'Nov',
+  dec: 'Dic',
+};
+
+/** LinkedIn exporta las fechas como "Aug 2021"; el CV está en español. */
+const formatDate = (raw: string) => {
+  const match = raw.match(/^([A-Za-z]{3})[A-Za-z]*\.?\s+(\d{4})$/);
+  const month = match && MONTHS_ES[match[1].toLowerCase()];
+  return month ? `${month} ${match[2]}` : raw;
+};
+
+const isYes = (value: string) => /^(yes|s[ií]|true)$/i.test(value);
+
+const parseProfile = (rows: Row[]) => {
+  const row = rows[0];
+  if (!row) return {};
+  const firstName = pick(row, 'First Name', 'Nombre');
+  const lastName = pick(row, 'Last Name', 'Apellido', 'Apellidos');
+  return {
+    name: `${firstName} ${lastName}`.trim(),
+    title: pick(row, 'Headline', 'Titular'),
+    summary: pick(row, 'Summary', 'Resumen', 'Extracto'),
+  };
+};
+
+const parseEmail = (rows: Row[]) => {
+  const emails = rows.filter((row) => pick(row, 'Email Address', 'Correo electrónico'));
+  const primary =
+    emails.find((row) => isYes(pick(row, 'Primary', 'Principal'))) ??
+    emails.find((row) => isYes(pick(row, 'Confirmed', 'Confirmado'))) ??
+    emails[0];
+  return primary ? pick(primary, 'Email Address', 'Correo electrónico') : '';
+};
+
+const parsePhone = (rows: Row[]) =>
+  rows.map((row) => pick(row, 'Number', 'Número')).find(Boolean) ?? '';
+
+const parsePositions = (rows: Row[]): CVContent['experience'] =>
+  rows
+    .map((row) => {
+      const startDate = formatDate(pick(row, 'Started On', 'Fecha de inicio'));
+      const finishedOn = formatDate(pick(row, 'Finished On', 'Fecha de finalización'));
+      return {
+        position: pick(row, 'Title', 'Título', 'Cargo'),
+        company: pick(row, 'Company Name', 'Nombre de la empresa', 'Empresa'),
+        startDate,
+        // Sin fecha de fin es el puesto actual, pero solo si hay fecha de inicio.
+        endDate: finishedOn || (startDate ? 'Presente' : ''),
+        description: pick(row, 'Description', 'Descripción'),
+      };
+    })
+    .filter((exp) => exp.position || exp.company);
+
+const parseEducation = (rows: Row[]): CVContent['education'] =>
+  rows
+    .map((row) => {
+      const degree = pick(row, 'Degree Name', 'Nombre del título', 'Título');
+      const field = pick(row, 'Field Of Study', 'Campo de estudio');
+      return {
+        degree: [degree, field].filter(Boolean).join(' - '),
+        institution: pick(row, 'School Name', 'Nombre de la institución', 'Institución'),
+        startDate: formatDate(pick(row, 'Start Date', 'Fecha de inicio')),
+        endDate: formatDate(pick(row, 'End Date', 'Fecha de finalización')),
+      };
+    })
+    .filter((edu) => edu.degree || edu.institution);
+
+const parseSkills = (rows: Row[]) => [
+  ...new Set(rows.map((row) => pick(row, 'Name', 'Nombre')).filter(Boolean)),
+];
+
+/**
+ * Construye el contenido del CV a partir de los CSV de la exportación de LinkedIn.
+ * No todos los ficheros son obligatorios; lo que falte queda vacío.
+ * Lanza un error si no reconoce ninguno, para no vaciar el CV por un fichero equivocado.
+ */
+export const extractLinkedInExport = (sources: CSVSource[]): CVContent => {
+  const found = new Map<LinkedInFile, Row[]>();
+  for (const source of sources) {
+    const normalized = normalizeFileName(source.name);
+    const kind = (Object.keys(LINKEDIN_FILES) as LinkedInFile[]).find(
+      (key) => LINKEDIN_FILES[key] === normalized
+    );
+    if (kind && !found.has(kind)) found.set(kind, parseCSV(source.text));
+  }
+
+  if (found.size === 0) {
+    throw new Error(
+      'No se reconoció ningún archivo de la exportación de LinkedIn. ' +
+        'Sube Profile.csv, Positions.csv, Education.csv o Skills.csv sin cambiarles el nombre.'
+    );
+  }
+
+  const rows = (kind: LinkedInFile) => found.get(kind) ?? [];
+  const profile = parseProfile(rows('profile'));
+
+  return {
+    personalInfo: {
+      name: profile.name ?? '',
+      title: profile.title ?? '',
+      email: parseEmail(rows('emails')),
+      phone: parsePhone(rows('phones')),
+      summary: profile.summary ?? '',
+    },
+    experience: parsePositions(rows('positions')),
+    education: parseEducation(rows('education')),
+    skills: parseSkills(rows('skills')),
+  };
 };
 
 /**
- * Lee un File como texto
- */
-const readFileText = (file: File): Promise<string> =>
-    new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = e => resolve(e.target?.result as string);
-        reader.onerror = () => reject(new Error(`Error al leer el archivo: ${file.name}`));
-        reader.readAsText(file, 'UTF-8');
-    });
-
-/**
- * Procesa los archivos CSV del Export de LinkedIn y los carga en el store de Zustand.
- * Se aceptan parcialmente: no todos los archivos son obligatorios.
+ * Lee los CSV de la exportación de LinkedIn y sustituye con ellos el contenido del CV.
  */
 export const parseLinkedInExport = async (files: FileList | File[]): Promise<void> => {
-    const store = useCVStore.getState();
-
-    // Limpiar datos anteriores
-    store.experience.forEach(e => store.removeExperience(e.id));
-    store.education.forEach(e => store.removeEducation(e.id));
-
-    const fileArray = Array.from(files);
-    const findFile = (name: string) =>
-        fileArray.find(f => f.name.toLowerCase().includes(name.toLowerCase()));
-
-    // --- Profile.csv: Nombre, Headline, etc. ---
-    const profileFile = findFile('Profile');
-    if (profileFile) {
-        const rows = parseCSV(await readFileText(profileFile));
-        if (rows[0]) {
-            const row = rows[0];
-            const firstName = row['First Name'] || row['Nombre'] || '';
-            const lastName = row['Last Name'] || row['Apellido'] || '';
-            const headline = row['Headline'] || row['Titular'] || '';
-            const summary = row['Summary'] || row['Resumen'] || '';
-
-            store.setPersonalInfo({
-                name: `${firstName} ${lastName}`.trim(),
-                title: headline,
-                summary: summary,
-            });
-        }
-    }
-
-    // --- Positions.csv: Experiencia Laboral ---
-    const positionsFile = findFile('Positions');
-    if (positionsFile) {
-        const rows = parseCSV(await readFileText(positionsFile));
-        rows.forEach(row => {
-            const title = row['Title'] || row['Título'] || '';
-            const company = row['Company Name'] || row['Nombre de la empresa'] || '';
-            const startDate = row['Started On'] || row['Fecha de inicio'] || '';
-            const endDate = row['Finished On'] || row['Fecha de finalización'] || 'Presente';
-            const description = row['Description'] || row['Descripción'] || '';
-            if (title || company) {
-                store.addExperience({ position: title, company, startDate, endDate, description });
-            }
-        });
-    }
-
-    // --- Education.csv: Educación ---
-    const educationFile = findFile('Education');
-    if (educationFile) {
-        const rows = parseCSV(await readFileText(educationFile));
-        rows.forEach(row => {
-            const degree = row['Degree Name'] || row['Nombre del título'] || '';
-            const field = row['Field Of Study'] || row['Campo de estudio'] || '';
-            const school = row['School Name'] || row['Nombre de la institución'] || '';
-            const startDate = row['Start Date'] || row['Fecha de inicio'] || '';
-            const endDate = row['End Date'] || row['Fecha de finalización'] || '';
-            if (degree || school) {
-                store.addEducation({
-                    degree: [degree, field].filter(Boolean).join(' - '),
-                    institution: school,
-                    startDate,
-                    endDate,
-                });
-            }
-        });
-    }
-
-    // --- Skills.csv: Habilidades ---
-    const skillsFile = findFile('Skills');
-    if (skillsFile) {
-        const rows = parseCSV(await readFileText(skillsFile));
-        const skills = rows
-            .map(row => row['Name'] || row['Nombre'] || '')
-            .filter(Boolean);
-        if (skills.length > 0) {
-            store.setSkills(skills);
-        }
-    }
+  const sources = await Promise.all(
+    Array.from(files).map(async (file) => ({ name: file.name, text: await file.text() }))
+  );
+  useCVStore.getState().loadCV(extractLinkedInExport(sources));
 };

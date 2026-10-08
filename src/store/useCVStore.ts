@@ -25,11 +25,22 @@ export interface Education {
   endDate: string;
 }
 
+/** Contenido completo de un CV importado, antes de asignar ids. */
+export interface CVContent {
+  personalInfo: PersonalInfo;
+  experience: Omit<Experience, 'id'>[];
+  education: Omit<Education, 'id'>[];
+  skills: string[];
+}
+
 interface CVState {
   personalInfo: PersonalInfo;
   experience: Experience[];
   education: Education[];
   skills: string[];
+
+  /** Sustituye todo el contenido del CV (no la plantilla elegida). */
+  loadCV: (content: CVContent) => void;
 
   setPersonalInfo: (info: Partial<PersonalInfo>) => void;
 
@@ -62,6 +73,14 @@ export const useCVStore = create<CVState>((set) => ({
   experience: [],
   education: [],
   skills: [],
+
+  loadCV: ({ personalInfo, experience, education, skills }) =>
+    set({
+      personalInfo: { ...personalInfo },
+      experience: experience.map((exp) => ({ ...exp, id: generateId() })),
+      education: education.map((edu) => ({ ...edu, id: generateId() })),
+      skills: [...skills],
+    }),
 
   setPersonalInfo: (info) =>
     set((state) => ({

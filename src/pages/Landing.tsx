@@ -5,7 +5,14 @@ import { parseLinkedInExport } from '../services/linkedInExportParser';
 import { parseLinkedInPdf } from '../services/linkedInPdfParser';
 import { useCVStore } from '../store/useCVStore';
 
-const CSV_FILES = ['Profile', 'Positions', 'Education', 'Skills'];
+const CSV_FILES = [
+  'Profile',
+  'Positions',
+  'Education',
+  'Skills',
+  'Email Addresses',
+  'PhoneNumbers',
+];
 
 type Mode = 'pdf' | 'csv';
 
@@ -47,7 +54,7 @@ export default function Landing() {
   // --- CSV handlers ---
   const addCsvFiles = useCallback((newFiles: FileList | File[]) => {
     setError(null);
-    const csvs = Array.from(newFiles).filter((f) => f.name.endsWith('.csv'));
+    const csvs = Array.from(newFiles).filter((f) => f.name.toLowerCase().endsWith('.csv'));
     if (csvs.length === 0) {
       setError('Solo se aceptan archivos .csv del Export de LinkedIn.');
       return;
@@ -106,6 +113,8 @@ export default function Landing() {
     if (fileName.toLowerCase().includes('position')) return '💼';
     if (fileName.toLowerCase().includes('education')) return '🎓';
     if (fileName.toLowerCase().includes('skill')) return '⚡';
+    if (fileName.toLowerCase().includes('email')) return '✉️';
+    if (fileName.toLowerCase().includes('phone')) return '📞';
     return '📄';
   };
 
@@ -211,7 +220,10 @@ export default function Landing() {
                 type="file"
                 accept=".pdf"
                 className="hidden"
-                onChange={(e) => e.target.files && addPdfFile(e.target.files)}
+                onChange={(e) => {
+                  if (e.target.files) addPdfFile(e.target.files);
+                  e.target.value = '';
+                }}
               />
               <Upload
                 className={`w-10 h-10 mx-auto mb-3 transition-colors ${isPdfDragging ? 'text-indigo-400' : 'text-neutral-500'}`}
@@ -275,15 +287,16 @@ export default function Landing() {
                   <span className="text-neutral-500 mr-2">3.</span>Selecciona{' '}
                   <strong className="text-neutral-200">
                     Profile, Positions, Education, Skills
-                  </strong>
+                  </strong>{' '}
+                  (y, si quieres el contacto, Email Addresses y PhoneNumbers)
                 </li>
                 <li>
                   <span className="text-neutral-500 mr-2">4.</span>Espera el email de LinkedIn (~10
                   min) y descarga el ZIP
                 </li>
                 <li>
-                  <span className="text-neutral-500 mr-2">5.</span>Sube los archivos .csv a
-                  continuación ↓
+                  <span className="text-neutral-500 mr-2">5.</span>Descomprime el ZIP y sube los
+                  archivos .csv sin renombrarlos ↓
                 </li>
               </ol>
             </div>
@@ -310,7 +323,10 @@ export default function Landing() {
                 accept=".csv"
                 multiple
                 className="hidden"
-                onChange={(e) => e.target.files && addCsvFiles(e.target.files)}
+                onChange={(e) => {
+                  if (e.target.files) addCsvFiles(e.target.files);
+                  e.target.value = '';
+                }}
               />
               <Upload
                 className={`w-10 h-10 mx-auto mb-3 transition-colors ${isCsvDragging ? 'text-indigo-400' : 'text-neutral-500'}`}

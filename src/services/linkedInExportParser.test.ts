@@ -1,273 +1,261 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach } from 'vitest';
 import { parseLinkedInExport } from './linkedInExportParser';
+import { useCVStore } from '../store/useCVStore';
 
-// Mock de useCVStore
-const mockSetPersonalInfo = vi.fn();
-const mockAddExperience = vi.fn();
-const mockAddEducation = vi.fn();
-const mockSetSkills = vi.fn();
+const csv = (name: string, lines: string[]) =>
+  new File([lines.join('\n')], name, { type: 'text/csv' });
 
-vi.mock('../store/useCVStore', () => ({
-  useCVStore: {
-    getState: () => ({
-      experience: [],
-      education: [],
-      setPersonalInfo: mockSetPersonalInfo,
-      addExperience: mockAddExperience,
-      addEducation: mockAddEducation,
-      setSkills: mockSetSkills,
-      removeExperience: vi.fn(),
-      removeEducation: vi.fn(),
-    }),
-  },
-}));
+// Ficheros con la cabecera y el orden de columnas reales de la exportación de LinkedIn.
+const PROFILE = csv('Profile.csv', [
+  'First Name,Last Name,Maiden Name,Address,Birth Date,Headline,Summary,Industry,Zip Code,Geo Location,Twitter Handles,Websites,Instant Messengers',
+  'Ana,García,,,,"Ingeniera de Software | React, Node.js","Más de 8 años construyendo productos web.',
+  '',
+  'Me apasiona el código limpio y el ""testing"".",Software Development,,"Bogotá, Colombia",,,',
+]);
 
-describe('linkedInExportParser', () => {
+const POSITIONS = csv('Positions.csv', [
+  'Company Name,Title,Description,Location,Started On,Finished On',
+  'Globant,Senior Frontend Engineer,"Lideré la migración a React 19.',
+  '- Reduje el tiempo de carga un 40%.',
+  '- Mentoría a 4 desarrolladores.","Bogotá, Colombia",Aug 2021,',
+  '"Rappi, Inc.",Frontend Developer,Desarrollo de la app web de pedidos.,Bogotá,Jan 2018,Jul 2021',
+]);
+
+const EDUCATION = csv('Education.csv', [
+  'School Name,Start Date,End Date,Notes,Degree Name,Activities',
+  'Universidad Nacional de Colombia,2012,2017,,Ingeniería de Sistemas,"Grupo de investigación, monitorías"',
+  'SENA,,,,,',
+]);
+
+const SKILLS = csv('Skills.csv', ['Name', 'React', 'TypeScript', 'Node.js', '']);
+
+const EMAILS = csv('Email Addresses.csv', [
+  'Email Address,Confirmed,Primary,Updated On',
+  'viejo@correo.com,Yes,No,"1/2/15, 9:00 AM"',
+  'ana@correo.com,Yes,Yes,"3/14/20, 10:22 AM"',
+]);
+
+const PHONES = csv('PhoneNumbers.csv', ['Extension,Number,Type', ',+57 300 123 4567,Mobile']);
+
+const state = () => useCVStore.getState();
+const withoutIds = <T extends { id: string }>(items: T[]) =>
+  items.map((item) => {
+    const copy: Partial<T> = { ...item };
+    delete copy.id;
+    return copy;
+  });
+
+describe('parseLinkedInExport', () => {
   beforeEach(() => {
-    vi.clearAllMocks();
+    useCVStore.setState(useCVStore.getInitialState(), true);
   });
 
-  it('debería parsear correctamente el archivo Profile.csv', async () => {
-    const csvContent =
-      '"First Name","Last Name","Headline","Summary"\n"Juan","Perez","Senior Software Engineer","Apasionado por el código"';
-    const profileFile = new File([csvContent], 'Profile.csv', { type: 'text/csv' });
+  describe('con una exportación real de LinkedIn', () => {
+    it('importa el perfil completo, incluido el resumen multilínea con comillas', async () => {
+      await parseLinkedInExport([PROFILE, EMAILS, PHONES]);
 
-    await parseLinkedInExport([profileFile]);
+      expect(state().personalInfo).toEqual({
+        name: 'Ana García',
+        title: 'Ingeniera de Software | React, Node.js',
+        email: 'ana@correo.com',
+        phone: '+57 300 123 4567',
+        summary:
+          'Más de 8 años construyendo productos web.\n\nMe apasiona el código limpio y el "testing".',
+      });
+    });
 
-    expect(mockSetPersonalInfo).toHaveBeenCalledWith({
-      name: 'Juan Perez',
-      title: 'Senior Software Engineer',
-      summary: 'Apasionado por el código',
+    it('no convierte las líneas de una descripción multilínea en experiencias falsas', async () => {
+      await parseLinkedInExport([POSITIONS]);
+
+      expect(withoutIds(state().experience)).toEqual([
+        {
+          position: 'Senior Frontend Engineer',
+          company: 'Globant',
+          startDate: 'Ago 2021',
+          endDate: 'Presente',
+          description:
+            'Lideré la migración a React 19.\n- Reduje el tiempo de carga un 40%.\n- Mentoría a 4 desarrolladores.',
+        },
+        {
+          position: 'Frontend Developer',
+          company: 'Rappi, Inc.',
+          startDate: 'Ene 2018',
+          endDate: 'Jul 2021',
+          description: 'Desarrollo de la app web de pedidos.',
+        },
+      ]);
+    });
+
+    it('importa la educación aunque falten título o fechas', async () => {
+      await parseLinkedInExport([EDUCATION]);
+
+      expect(withoutIds(state().education)).toEqual([
+        {
+          degree: 'Ingeniería de Sistemas',
+          institution: 'Universidad Nacional de Colombia',
+          startDate: '2012',
+          endDate: '2017',
+        },
+        { degree: '', institution: 'SENA', startDate: '', endDate: '' },
+      ]);
+    });
+
+    it('importa las habilidades ignorando filas vacías', async () => {
+      await parseLinkedInExport([SKILLS]);
+
+      expect(state().skills).toEqual(['React', 'TypeScript', 'Node.js']);
+    });
+
+    it('no deja los datos de ejemplo cuando la exportación no trae email ni teléfono', async () => {
+      await parseLinkedInExport([PROFILE]);
+
+      expect(state().personalInfo.email).toBe('');
+      expect(state().personalInfo.phone).toBe('');
+    });
+
+    it('elige Profile.csv aunque se suba la carpeta entera con otros ficheros parecidos', async () => {
+      const decoy = csv('Profile Summary.csv', ['Profile Summary', 'Texto que no es el perfil']);
+      const savedSkills = csv('Job Applicant Saved Skills.csv', ['Name', 'No es una aptitud']);
+
+      await parseLinkedInExport([decoy, savedSkills, PROFILE, SKILLS]);
+
+      expect(state().personalInfo.name).toBe('Ana García');
+      expect(state().skills).toEqual(['React', 'TypeScript', 'Node.js']);
+    });
+
+    it('reconoce ficheros renombrados por el navegador al descargarlos dos veces', async () => {
+      const renamed = new File([await SKILLS.text()], 'Skills (1).csv', { type: 'text/csv' });
+
+      await parseLinkedInExport([renamed]);
+
+      expect(state().skills).toEqual(['React', 'TypeScript', 'Node.js']);
+    });
+
+    it('tolera BOM y finales de línea de Windows (CRLF)', async () => {
+      const text = '\uFEFFName\r\nReact\r\nDocker\r\n';
+      const skills = new File([text], 'Skills.csv', { type: 'text/csv' });
+
+      await parseLinkedInExport([skills]);
+
+      expect(state().skills).toEqual(['React', 'Docker']);
     });
   });
 
-  it('debería parsear correctamente el archivo Positions.csv (en inglés)', async () => {
-    const csvContent =
-      '"Title","Company Name","Started On","Finished On","Description"\n"Developer","Google","Jan 2020","Present","Coding"';
-    const positionsFile = new File([csvContent], 'Positions.csv', { type: 'text/csv' });
+  describe('al reimportar', () => {
+    it('sustituye por completo los datos de la importación anterior', async () => {
+      await parseLinkedInExport([PROFILE, POSITIONS, EDUCATION, SKILLS]);
 
-    await parseLinkedInExport([positionsFile]);
+      await parseLinkedInExport([csv('Skills.csv', ['Name', 'Go'])]);
 
-    expect(mockAddExperience).toHaveBeenCalledWith({
-      position: 'Developer',
-      company: 'Google',
-      startDate: 'Jan 2020',
-      endDate: 'Present',
-      description: 'Coding',
+      expect(state().experience).toEqual([]);
+      expect(state().education).toEqual([]);
+      expect(state().skills).toEqual(['Go']);
+      expect(state().personalInfo.name).toBe('');
+    });
+
+    it('conserva la plantilla elegida', async () => {
+      useCVStore.getState().setTemplate('academic');
+
+      await parseLinkedInExport([SKILLS]);
+
+      expect(state().templateId).toBe('academic');
     });
   });
 
-  it('debería parsear correctamente el archivo Positions.csv (en español)', async () => {
-    const csvContent =
-      '"Título","Nombre de la empresa","Fecha de inicio","Fecha de finalización","Descripción"\n"Desarrollador","Amazon","Ene 2018","Dic 2019","Varios"';
-    const positionsFile = new File([csvContent], 'Positions.csv', { type: 'text/csv' });
+  describe('compatibilidad', () => {
+    it('acepta cabeceras en español', async () => {
+      const profile = csv('Profile.csv', [
+        '"Nombre","Apellido","Titular","Resumen"',
+        '"Ana","García","Ingeniera de Software","Resumen test"',
+      ]);
+      const positions = csv('Positions.csv', [
+        '"Título","Nombre de la empresa","Fecha de inicio","Fecha de finalización","Descripción"',
+        '"Desarrollador","Amazon","Ene 2018","Dic 2019","Varios"',
+      ]);
+      const education = csv('Education.csv', [
+        '"Nombre de la institución","Nombre del título","Campo de estudio","Fecha de inicio","Fecha de finalización"',
+        '"Univ Y","Licenciatura","Física","2005","2010"',
+      ]);
+      const skills = csv('Skills.csv', ['"Nombre"', '"Python"', '"Java"']);
 
-    await parseLinkedInExport([positionsFile]);
+      await parseLinkedInExport([profile, positions, education, skills]);
 
-    expect(mockAddExperience).toHaveBeenCalledWith({
-      position: 'Desarrollador',
-      company: 'Amazon',
-      startDate: 'Ene 2018',
-      endDate: 'Dic 2019',
-      description: 'Varios',
+      expect(state().personalInfo).toMatchObject({
+        name: 'Ana García',
+        title: 'Ingeniera de Software',
+        summary: 'Resumen test',
+      });
+      expect(withoutIds(state().experience)).toEqual([
+        {
+          position: 'Desarrollador',
+          company: 'Amazon',
+          startDate: 'Ene 2018',
+          endDate: 'Dic 2019',
+          description: 'Varios',
+        },
+      ]);
+      expect(withoutIds(state().education)).toEqual([
+        {
+          degree: 'Licenciatura - Física',
+          institution: 'Univ Y',
+          startDate: '2005',
+          endDate: '2010',
+        },
+      ]);
+      expect(state().skills).toEqual(['Python', 'Java']);
     });
-  });
 
-  it('debería parsear correctamente el archivo Education.csv', async () => {
-    const csvContent =
-      '"School Name","Degree Name","Field Of Study","Start Date","End Date"\n"Universidad X","Ingeniería","Computación","2010","2015"';
-    const educationFile = new File([csvContent], 'Education.csv', { type: 'text/csv' });
+    it('une el título y el campo de estudio de exportaciones antiguas', async () => {
+      const education = csv('Education.csv', [
+        '"School Name","Degree Name","Field Of Study","Start Date","End Date"',
+        '"Universidad X","Ingeniería","Computación","2010","2015"',
+      ]);
 
-    await parseLinkedInExport([educationFile]);
+      await parseLinkedInExport([education]);
 
-    expect(mockAddEducation).toHaveBeenCalledWith({
-      degree: 'Ingeniería - Computación',
-      institution: 'Universidad X',
-      startDate: '2010',
-      endDate: '2015',
+      expect(state().education[0].degree).toBe('Ingeniería - Computación');
     });
-  });
 
-  it('debería parsear correctamente el archivo Skills.csv', async () => {
-    const csvContent = '"Name"\n"React"\n"Node.js"';
-    const skillsFile = new File([csvContent], 'Skills.csv', { type: 'text/csv' });
+    it('no inventa "Presente" si el puesto no tiene ninguna fecha', async () => {
+      const positions = csv('Positions.csv', [
+        'Company Name,Title,Started On,Finished On',
+        'Google,Dev,,',
+      ]);
 
-    await parseLinkedInExport([skillsFile]);
+      await parseLinkedInExport([positions]);
 
-    expect(mockSetSkills).toHaveBeenCalledWith(['React', 'Node.js']);
-  });
-
-  it('debería retornar array vacío para CSV con solo headers (sin filas)', async () => {
-    const csvContent = '"First Name","Last Name","Headline","Summary"';
-    const profileFile = new File([csvContent], 'Profile.csv', { type: 'text/csv' });
-
-    await parseLinkedInExport([profileFile]);
-
-    expect(mockSetPersonalInfo).not.toHaveBeenCalled();
-  });
-
-  it('debería retornar array vacío para CSV con una sola línea sin salto', async () => {
-    const csvContent = 'x';
-    const profileFile = new File([csvContent], 'Profile.csv', { type: 'text/csv' });
-
-    await parseLinkedInExport([profileFile]);
-
-    expect(mockSetPersonalInfo).not.toHaveBeenCalled();
-  });
-
-  it('debería parsear campos en español del archivo Profile.csv', async () => {
-    const csvContent =
-      '"Nombre","Apellido","Titular","Resumen"\n"Ana","García","Ingeniera de Software","Resumen test"';
-    const profileFile = new File([csvContent], 'Profile.csv', { type: 'text/csv' });
-
-    await parseLinkedInExport([profileFile]);
-
-    expect(mockSetPersonalInfo).toHaveBeenCalledWith({
-      name: 'Ana García',
-      title: 'Ingeniera de Software',
-      summary: 'Resumen test',
+      expect(state().experience[0]).toMatchObject({ startDate: '', endDate: '' });
     });
-  });
 
-  it('debería usar "Presente" como endDate por defecto en Positions.csv', async () => {
-    const csvContent =
-      '"Title","Company Name","Started On","Description"\n"Dev","Google","Jan 2020","Coding"';
-    const positionsFile = new File([csvContent], 'Positions.csv', { type: 'text/csv' });
+    it('omite filas de puestos sin cargo ni empresa', async () => {
+      const positions = csv('Positions.csv', [
+        'Company Name,Title,Started On,Finished On',
+        ',,Jan 2020,Dec 2020',
+      ]);
 
-    await parseLinkedInExport([positionsFile]);
+      await parseLinkedInExport([positions]);
 
-    expect(mockAddExperience).toHaveBeenCalledWith(
-      expect.objectContaining({ endDate: 'Presente' })
-    );
-  });
-
-  it('debería omitir filas de Positions.csv sin título ni empresa', async () => {
-    const csvContent =
-      '"Title","Company Name","Started On","Finished On","Description"\n"","","Jan 2020","Dec 2020","desc"';
-    const positionsFile = new File([csvContent], 'Positions.csv', { type: 'text/csv' });
-
-    await parseLinkedInExport([positionsFile]);
-
-    expect(mockAddExperience).not.toHaveBeenCalled();
-  });
-
-  it('debería parsear campos en español del archivo Education.csv', async () => {
-    const csvContent =
-      '"Nombre de la institución","Nombre del título","Campo de estudio","Fecha de inicio","Fecha de finalización"\n"Univ Y","Licenciatura","Física","2005","2010"';
-    const educationFile = new File([csvContent], 'Education.csv', { type: 'text/csv' });
-
-    await parseLinkedInExport([educationFile]);
-
-    expect(mockAddEducation).toHaveBeenCalledWith({
-      degree: 'Licenciatura - Física',
-      institution: 'Univ Y',
-      startDate: '2005',
-      endDate: '2010',
+      expect(state().experience).toEqual([]);
     });
-  });
 
-  it('debería omitir filas de Education.csv sin título ni institución', async () => {
-    const csvContent =
-      '"School Name","Degree Name","Field Of Study","Start Date","End Date"\n"","","Computación","2010","2015"';
-    const educationFile = new File([csvContent], 'Education.csv', { type: 'text/csv' });
+    it('avisa y no toca el CV si ningún fichero es de la exportación', async () => {
+      await parseLinkedInExport([PROFILE]);
 
-    await parseLinkedInExport([educationFile]);
+      const result = parseLinkedInExport([csv('random.csv', ['data'])]);
 
-    expect(mockAddEducation).not.toHaveBeenCalled();
-  });
-
-  it('debería parsear habilidades con header en español (Nombre)', async () => {
-    const csvContent = '"Nombre"\n"Python"\n"Java"';
-    const skillsFile = new File([csvContent], 'Skills.csv', { type: 'text/csv' });
-
-    await parseLinkedInExport([skillsFile]);
-
-    expect(mockSetSkills).toHaveBeenCalledWith(['Python', 'Java']);
-  });
-
-  it('no debería llamar setSkills si no hay habilidades válidas', async () => {
-    const csvContent = '"Name"\n""\n""';
-    const skillsFile = new File([csvContent], 'Skills.csv', { type: 'text/csv' });
-
-    await parseLinkedInExport([skillsFile]);
-
-    expect(mockSetSkills).not.toHaveBeenCalled();
-  });
-
-  it('debería manejar valores con comas dentro de comillas en CSV', async () => {
-    const csvContent =
-      '"Title","Company Name","Started On","Finished On","Description"\n"Dev, Senior","Google, Inc","Jan 2020","Dec 2020","Worked on many things"';
-    const positionsFile = new File([csvContent], 'Positions.csv', { type: 'text/csv' });
-
-    await parseLinkedInExport([positionsFile]);
-
-    expect(mockAddExperience).toHaveBeenCalledWith(
-      expect.objectContaining({ position: 'Dev, Senior', company: 'Google, Inc' })
-    );
-  });
-
-  it('no debería fallar cuando no se pasan archivos reconocibles', async () => {
-    const randomFile = new File(['data'], 'random.csv', { type: 'text/csv' });
-
-    await expect(parseLinkedInExport([randomFile])).resolves.toBeUndefined();
-  });
-
-  it('debería manejar filas CSV con menos valores que headers', async () => {
-    const csvContent =
-      '"Title","Company Name","Started On","Finished On","Description"\n"Dev","Google"';
-    const positionsFile = new File([csvContent], 'Positions.csv', { type: 'text/csv' });
-
-    await parseLinkedInExport([positionsFile]);
-
-    expect(mockAddExperience).toHaveBeenCalledWith(
-      expect.objectContaining({
-        position: 'Dev',
-        company: 'Google',
-        startDate: '',
-        endDate: 'Presente',
-      })
-    );
-  });
-
-  it('debería parsear Education con solo school (sin degree)', async () => {
-    const csvContent =
-      '"School Name","Degree Name","Field Of Study","Start Date","End Date"\n"Universidad Z","","","2000","2004"';
-    const educationFile = new File([csvContent], 'Education.csv', { type: 'text/csv' });
-
-    await parseLinkedInExport([educationFile]);
-
-    expect(mockAddEducation).toHaveBeenCalledWith({
-      degree: '',
-      institution: 'Universidad Z',
-      startDate: '2000',
-      endDate: '2004',
+      await expect(result).rejects.toThrow(/No se reconoció ningún archivo/);
+      expect(state().personalInfo.name).toBe('Ana García');
     });
-  });
 
-  it('debería usar string vacío cuando faltan fechas en Education.csv', async () => {
-    const csvContent = '"School Name","Degree Name"\n"Universidad W","Doctorado"';
-    const educationFile = new File([csvContent], 'Education.csv', { type: 'text/csv' });
+    it('no falla con ficheros que no reconoce ni con CSV vacíos', async () => {
+      const files = [
+        csv('random.csv', ['data']),
+        csv('Profile.csv', ['First Name,Last Name']),
+        csv('Skills.csv', ['x']),
+      ];
 
-    await parseLinkedInExport([educationFile]);
-
-    expect(mockAddEducation).toHaveBeenCalledWith({
-      degree: 'Doctorado',
-      institution: 'Universidad W',
-      startDate: '',
-      endDate: '',
-    });
-  });
-
-  it('debería usar string vacío cuando faltan nombre, headline y resumen en Profile.csv', async () => {
-    const csvContent = '"Email"\n"test@example.com"';
-    const profileFile = new File([csvContent], 'Profile.csv', { type: 'text/csv' });
-
-    await parseLinkedInExport([profileFile]);
-
-    expect(mockSetPersonalInfo).toHaveBeenCalledWith({
-      name: '',
-      title: '',
-      summary: '',
+      await expect(parseLinkedInExport(files)).resolves.toBeUndefined();
+      expect(state().skills).toEqual([]);
     });
   });
 });
