@@ -3,111 +3,117 @@
 @tailwind utilities;
 
 /* ══════════════════════════════════════
-   Estilos de Impresión / Descarga PDF
+   Hoja del CV (pantalla e impresión)
+   ══════════════════════════════════════ */
+:root {
+  /* Margen de seguridad superior e inferior de cada página impresa. */
+  --cv-page-gap: 10mm;
+}
+
+#cv-preview {
+  /* Emails y URLs largos parten línea en vez de salirse de su columna. */
+  overflow-wrap: anywhere;
+}
+
+/* En pantalla la plantilla ocupa al menos toda la hoja A4 (barras laterales hasta abajo). */
+#cv-preview > * {
+  flex: 1 0 auto;
+}
+
+/* Reglas de salto de página: se aplican al imprimir y son inocuas en pantalla.
+   Se protege cada registro (.cv-entry: un puesto, un estudio), no secciones enteras:
+   impedir el corte de una sección larga la manda completa a la página siguiente y deja
+   la anterior medio vacía. Por la misma razón, un registro con descripción (.cv-desc)
+   sí puede partirse, pero solo dentro de la descripción y nunca entre la cabecera
+   (cargo, empresa, fechas) y sus primeras líneas. */
+#cv-preview .cv-entry {
+  break-inside: avoid;
+}
+
+#cv-preview .cv-entry:has(.cv-desc) {
+  break-inside: auto;
+}
+
+#cv-preview .cv-entry :has(~ .cv-desc) {
+  break-inside: avoid;
+  break-after: avoid;
+}
+
+#cv-preview :is(h1, h2, h3, h4, h5) {
+  break-after: avoid;
+}
+
+#cv-preview p {
+  orphans: 3;
+  widows: 3;
+}
+
+/* ══════════════════════════════════════
+   Impresión / Descarga PDF
    ══════════════════════════════════════ */
 @media print {
-  /* Configuración de página A4 con márgenes en 0 para permitir que los fondos de color 
-     (como la barra lateral) cubran toda la página sin bordes blancos cuando el usuario 
-     selecciona 'Márgenes: Ninguno' al imprimir. */
+  /* Sin margen de página: los fondos de color llegan al borde de la hoja y el navegador
+     no añade cabecera ni pie (URL, fecha). El margen lo pone #cv-preview. */
   @page {
     size: A4 portrait;
     margin: 0;
   }
 
-  /* Hack para evitar que el texto quede pegado al borde superior de la hoja en los 
-     saltos de página. En Chrome, el margin-top se ignora tras un salto de página, 
-     pero el border-top se conserva. Un borde transparente compensado con margen 
-     negativo otorga espacio exacto al iniciar nueva página sin romper el diseño.
-     Se aplica a todos los niveles de contenido (secciones, elementos de iteración 
-     dentro de grid/flex, columnas) para asegurar que la página 2 en adelante 
-     siempre tenga espacio superior. */
-  #cv-preview section,
-  #cv-preview section>div>div,
-  #cv-preview aside>div,
-  #cv-preview aside>ul>li,
-  #cv-preview aside>div>ul>li,
-  /* Agregar hacks directos para componentes grid/flex (Modern, Minimalist, etc) */
-  #cv-preview>div>div>div>section,
-  #cv-preview>div>div>div>section>div>div,
-  .print-margin-safe {
-    border-top: 12mm solid transparent !important;
-    margin-top: -12mm !important;
-    background-clip: padding-box !important;
-    page-break-inside: avoid;
-  }
-
-  /* Excepción para CompactTemplate: 
-     El margin negativo colapsa el layout flex y causa solapamientos ('overlaps'). 
-     Se reemplaza exclusivamente por el hack ::before para este template. */
-  .compact-template section {
-    border-top: none !important;
-    margin-top: 0 !important;
-    overflow: visible !important;
-  }
-
-  .compact-template section::before {
-    content: '';
-    display: block;
-    height: 12mm;
-    margin-top: -12mm;
-    visibility: hidden;
-  }
-
+  /* El fondo de <html> se pinta a hoja completa en cada página: así las franjas laterales
+     y el papel tintado llegan hasta abajo también en la última. Lo fija Editor.tsx a
+     partir del printBackground de la plantilla. */
   html,
   body {
     margin: 0 !important;
     padding: 0 !important;
-    background: white !important;
-    /* Forzar impresión de fondos de color (ej. franja negra del header) */
+    background: transparent !important;
+    /* Imprime los fondos aunque "Gráficos de fondo" esté desactivado en el diálogo. */
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
 
-  /* Ocultar elementos de UI (sidebar, botón de descarga, etc.) */
+  html {
+    background: var(--cv-print-bg, #fff) !important;
+  }
+
   #editor-sidebar,
   #pdf-download-btn {
     display: none !important;
   }
 
-  /* Quitar el layout flex del editor */
-  #editor-layout {
-    display: block !important;
-    padding: 0 !important;
-    gap: 0 !important;
-    min-height: 0 !important;
-    background: white !important;
-  }
-
-  /* El área principal sin scroll ni padding */
+  #editor-layout,
   #editor-main {
     display: block !important;
-    overflow: visible !important;
-    padding: 0 !important;
+    min-height: 0 !important;
     margin: 0 !important;
+    padding: 0 !important;
+    gap: 0 !important;
+    overflow: visible !important;
+    background: transparent !important;
   }
 
-  /* El CV toma toda la página */
+  /* box-decoration-break: clone repite el padding en cada página, así ningún texto queda
+     pegado al borde superior o inferior en los saltos de página. El margen negativo
+     anula el padding de la primera página para que las cabeceras a sangre lleguen al
+     borde; ahí el espacio lo da la propia plantilla. */
   #cv-preview {
+    display: block !important;
     width: 210mm !important;
-    max-width: 210mm !important;
-    min-height: 297mm !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    margin: calc(-1 * var(--cv-page-gap)) 0 0 !important;
+    padding: var(--cv-page-gap) 0 !important;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    overflow: visible !important;
+    background: transparent !important;
     box-shadow: none !important;
     border-radius: 0 !important;
-    margin: 0 !important;
+    /* La vista previa se escala para caber en pantalla; el PDF va siempre a tamaño real. */
+    zoom: 1 !important;
   }
 
-  /* Evitar cortes de página dentro de los elementos individuales 
-     pero permitir saltos de página entre secciones */
-  .grid > div > section,
-  .flex > div > section,
-  #cv-preview section {
-    page-break-inside: avoid;
-    break-inside: avoid;
-  }
-
-  /* Asegurar que el Grid no restrinja la altura máxima en impresión */
-  .grid {
-    display: grid !important;
-    page-break-inside: auto;
+  #cv-preview > * {
+    min-height: 0 !important;
   }
 }

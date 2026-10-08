@@ -1,19 +1,47 @@
+import { useEffect, useRef, useState } from 'react';
 import { useCVStore } from '../store/useCVStore';
 import EditorForm from '../components/EditorForm';
 import { Download, Loader2 } from 'lucide-react';
 import { usePdfDownload } from '../hooks/usePdfDownload';
 import { templates } from '../components/templates';
 
+/** Ancho de una hoja A4 en px CSS (96 px por pulgada). */
+const A4_WIDTH_PX = (210 / 25.4) * 96;
+
 export default function Editor() {
   const { personalInfo, templateId } = useCVStore();
+  const mainRef = useRef<HTMLElement>(null);
+  const [previewZoom, setPreviewZoom] = useState(1);
 
   const candidateName = personalInfo.name
     ? personalInfo.name.replace(/\s+/g, '_').toLowerCase()
     : 'mi_cv';
   const { download, isGenerating } = usePdfDownload(`CV_${candidateName}.pdf`);
 
-  const SelectedTemplate =
-    templates.find((t) => t.id === templateId)?.component || templates[0].component;
+  const selected = templates.find((t) => t.id === templateId) ?? templates[0];
+  const SelectedTemplate = selected.component;
+
+  // El fondo de página impreso va en <html> (ver index.css): es lo único que el navegador
+  // pinta a hoja completa en todas las páginas.
+  useEffect(() => {
+    const rootStyle = document.documentElement.style;
+    rootStyle.setProperty('--cv-print-bg', selected.printBackground ?? '#ffffff');
+    return () => {
+      rootStyle.removeProperty('--cv-print-bg');
+    };
+  }, [selected.printBackground]);
+
+  // La hoja siempre se maqueta a 210 mm, como en el PDF, y se reduce con zoom si el panel
+  // es más estrecho. Así la vista previa no cambia de diseño según el tamaño de la ventana.
+  useEffect(() => {
+    const main = mainRef.current;
+    if (!main) return;
+    const observer = new ResizeObserver(([entry]) => {
+      setPreviewZoom(Math.min(1, entry.contentRect.width / A4_WIDTH_PX));
+    });
+    observer.observe(main);
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <div
@@ -27,13 +55,15 @@ export default function Editor() {
 
       {/* Preview Area */}
       <main
+        ref={mainRef}
         id="editor-main"
         className="flex-1 overflow-y-auto flex items-start justify-center py-4 relative font-sans"
       >
         {/* A4 Paper */}
         <div
           id="cv-preview"
-          className="w-full max-w-[210mm] min-h-[297mm] shadow-2xl bg-white text-neutral-900 rounded-sm overflow-hidden flex flex-col mb-24"
+          style={{ zoom: previewZoom }}
+          className="w-[210mm] shrink-0 min-h-[297mm] shadow-2xl bg-white text-neutral-900 rounded-sm overflow-hidden flex flex-col mb-24"
         >
           <SelectedTemplate />
         </div>

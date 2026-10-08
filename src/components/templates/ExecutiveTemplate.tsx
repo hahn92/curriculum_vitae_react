@@ -1,15 +1,19 @@
 import { useCVStore } from '../../store/useCVStore';
+import { DateRange } from './parts';
+
+/** Papel tintado en todas las páginas impresas. */
+export const PRINT_BACKGROUND = '#f8fafc';
 import { Mail, Phone } from 'lucide-react';
 
 export default function ExecutiveTemplate() {
   const { personalInfo, experience, education, skills } = useCVStore();
 
   return (
-    <div className="w-full min-h-full flex flex-col font-serif bg-slate-50 text-slate-900 border-t-8 border-slate-900 print:block print:h-auto print:min-h-0 print:overflow-visible">
+    <div className="w-full min-h-full flex flex-col font-serif bg-slate-50 text-slate-900 border-t-8 border-slate-900">
       {/* Header */}
       <header className="p-12 pb-8 flex flex-col gap-6">
         <div>
-          <h1 className="text-4xl md:text-5xl font-bold uppercase tracking-widest text-slate-900">
+          <h1 className="text-4xl font-bold uppercase tracking-widest text-slate-900">
             {personalInfo.name || 'Tu Nombre'}
           </h1>
           <p className="text-xl text-slate-600 mt-2 font-medium tracking-wide">
@@ -33,7 +37,7 @@ export default function ExecutiveTemplate() {
       </header>
 
       {/* Body */}
-      <div className="flex-1 px-12 pb-12 grid grid-cols-1 md:grid-cols-[2fr_1fr] gap-12 font-sans">
+      <div className="flex-1 px-12 pb-12 print:pb-0 grid grid-cols-[2fr_1fr] gap-12 items-start font-sans">
         {/* Main Column */}
         <div className="flex flex-col gap-8">
           {personalInfo.summary && (
@@ -41,7 +45,7 @@ export default function ExecutiveTemplate() {
               <h3 className="text-lg font-bold text-slate-800 uppercase tracking-widest mb-4 border-b border-slate-300 pb-2">
                 Resumen Ejecutivo
               </h3>
-              <p className="text-slate-700 leading-relaxed text-sm text-justify whitespace-pre-wrap">
+              <p className="text-slate-700 leading-relaxed text-sm text-justify whitespace-pre-line">
                 {personalInfo.summary}
               </p>
             </section>
@@ -54,16 +58,18 @@ export default function ExecutiveTemplate() {
               </h3>
               <div className="flex flex-col gap-8">
                 {experience.map((exp) => (
-                  <div key={exp.id} className="flex flex-col gap-2">
-                    <div className="flex flex-col md:flex-row md:justify-between md:items-baseline gap-1">
+                  <div key={exp.id} className="cv-entry flex flex-col gap-2">
+                    <div className="flex justify-between items-baseline gap-4">
                       <h4 className="text-base font-bold text-slate-900">{exp.position}</h4>
-                      <span className="text-sm font-semibold text-slate-500 whitespace-nowrap">
-                        {exp.startDate} – {exp.endDate}
-                      </span>
+                      <DateRange
+                        start={exp.startDate}
+                        end={exp.endDate}
+                        className="text-sm font-semibold text-slate-500"
+                      />
                     </div>
                     <span className="text-sm font-bold text-slate-700">{exp.company}</span>
                     {exp.description && (
-                      <p className="text-sm text-slate-600 leading-relaxed whitespace-pre-wrap mt-1 pb-1">
+                      <p className="cv-desc text-sm text-slate-600 leading-relaxed whitespace-pre-line mt-1 pb-1">
                         {exp.description}
                       </p>
                     )}
@@ -101,12 +107,14 @@ export default function ExecutiveTemplate() {
               </h3>
               <div className="flex flex-col gap-5">
                 {education.map((edu) => (
-                  <div key={edu.id} className="flex flex-col gap-1">
+                  <div key={edu.id} className="cv-entry flex flex-col gap-1">
                     <h4 className="font-bold text-sm text-slate-900">{edu.degree}</h4>
                     <span className="text-sm text-slate-700">{edu.institution}</span>
-                    <span className="text-xs font-medium text-slate-400">
-                      {edu.startDate} – {edu.endDate}
-                    </span>
+                    <DateRange
+                      start={edu.startDate}
+                      end={edu.endDate}
+                      className="text-xs font-medium text-slate-400"
+                    />
                   </div>
                 ))}
               </div>

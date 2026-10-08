@@ -1,10 +1,11 @@
 import { useCVStore } from '../../store/useCVStore';
+import { DateRange } from './parts';
 
 export default function AcademicTemplate() {
   const { personalInfo, experience, education, skills } = useCVStore();
 
   return (
-    <div className="w-full min-h-full flex flex-col font-serif bg-white p-16 text-neutral-900 print:block print:h-auto print:min-h-0 print:overflow-visible">
+    <div className="w-full min-h-full flex flex-col font-serif bg-white p-16 print:pb-0 text-neutral-900">
       {/* Header Académico Clásico */}
       <header className="flex flex-col items-center text-center gap-4 mb-12 border-b-2 border-neutral-900 pb-8">
         <h1 className="text-4xl font-bold uppercase tracking-widest">
@@ -30,7 +31,7 @@ export default function AcademicTemplate() {
             <h3 className="text-sm font-bold uppercase tracking-widest border-b border-neutral-200 mb-4 pb-1">
               Perfil Profesional
             </h3>
-            <p className="text-[15px] leading-relaxed text-neutral-800 text-justify">
+            <p className="text-[15px] leading-relaxed text-neutral-800 text-justify whitespace-pre-line">
               {personalInfo.summary}
             </p>
           </section>
@@ -44,9 +45,9 @@ export default function AcademicTemplate() {
             </h3>
             <div className="flex flex-col gap-6">
               {education.map((edu) => (
-                <div key={edu.id} className="grid grid-cols-[120px_1fr] gap-8">
+                <div key={edu.id} className="cv-entry grid grid-cols-[120px_1fr] gap-8">
                   <span className="text-sm font-bold text-neutral-500 italic">
-                    {edu.startDate} – {edu.endDate}
+                    <DateRange start={edu.startDate} end={edu.endDate} />
                   </span>
                   <div className="flex flex-col">
                     <h4 className="text-base font-bold text-neutral-900">{edu.degree}</h4>
@@ -66,9 +67,9 @@ export default function AcademicTemplate() {
             </h3>
             <div className="flex flex-col gap-8">
               {experience.map((exp) => (
-                <div key={exp.id} className="grid grid-cols-[120px_1fr] gap-8">
+                <div key={exp.id} className="cv-entry grid grid-cols-[120px_1fr] gap-8">
                   <span className="text-sm font-bold text-neutral-500 italic">
-                    {exp.startDate} – {exp.endDate}
+                    <DateRange start={exp.startDate} end={exp.endDate} />
                   </span>
                   <div className="flex flex-col gap-2">
                     <h4 className="text-base font-bold text-neutral-900 leading-tight">
@@ -77,9 +78,11 @@ export default function AcademicTemplate() {
                     <p className="text-sm font-bold uppercase tracking-tight text-neutral-700">
                       {exp.company}
                     </p>
-                    <p className="text-[14px] leading-relaxed text-neutral-700 whitespace-pre-wrap">
-                      {exp.description}
-                    </p>
+                    {exp.description && (
+                      <p className="cv-desc text-[14px] leading-relaxed text-neutral-700 whitespace-pre-line">
+                        {exp.description}
+                      </p>
+                    )}
                   </div>
                 </div>
               ))}

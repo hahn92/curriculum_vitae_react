@@ -1,13 +1,16 @@
 import { useCVStore } from '../../store/useCVStore';
+import { DateRange } from './parts';
 import { Mail, Phone, Palette } from 'lucide-react';
 
 export default function CreativeTemplate() {
   const { personalInfo, experience, education, skills } = useCVStore();
 
   return (
-    <div className="w-full min-h-full flex flex-col font-sans bg-white overflow-hidden print:block print:h-auto print:min-h-0 print:overflow-visible">
-      {/* Círculo decorativo de fondo */}
-      <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-500 rounded-full -mr-32 -mt-32 opacity-10" />
+    <div className="relative w-full min-h-full flex flex-col font-sans bg-white">
+      {/* Círculo decorativo de fondo, recortado a la esquina de la hoja */}
+      <div aria-hidden className="absolute top-0 right-0 w-32 h-32 overflow-hidden">
+        <div className="absolute -top-32 -right-32 w-64 h-64 bg-indigo-500 rounded-full opacity-10" />
+      </div>
 
       {/* Header Vibrante */}
       <header className="relative p-12 flex flex-col gap-6">
@@ -44,13 +47,18 @@ export default function CreativeTemplate() {
       </header>
 
       {/* Grid Principal asimétrico */}
-      <div className="flex-1 px-12 pb-12 grid grid-cols-1 md:grid-cols-[1.5fr_1fr] gap-16 relative">
+      <div className="flex-1 px-12 pb-12 grid grid-cols-[1.5fr_1fr] gap-16 items-start relative print:pb-0">
         <div className="flex flex-col gap-12">
           {/* Resumen con estilo de cita */}
           {personalInfo.summary && (
             <section className="relative">
-              <span className="absolute -left-6 -top-4 text-6xl text-indigo-100 font-serif">"</span>
-              <p className="text-lg text-neutral-700 leading-relaxed font-medium italic">
+              <span
+                aria-hidden
+                className="absolute -left-5 -top-4 text-6xl text-indigo-100 font-serif"
+              >
+                "
+              </span>
+              <p className="relative text-lg text-neutral-700 leading-relaxed font-medium italic whitespace-pre-line">
                 {personalInfo.summary}
               </p>
             </section>
@@ -69,19 +77,21 @@ export default function CreativeTemplate() {
                 {experience.map((exp) => (
                   <div
                     key={exp.id}
-                    className="group flex flex-col gap-2 relative pl-6 border-l-2 border-neutral-100 hover:border-indigo-500 transition-colors"
+                    className="cv-entry group flex flex-col gap-2 relative pl-6 border-l-2 border-neutral-100 hover:border-indigo-500 transition-colors"
                   >
                     <div className="absolute w-3 h-3 bg-white border-2 border-neutral-200 group-hover:border-indigo-500 rounded-full -left-[7px] top-1 transition-colors" />
-                    <div className="flex justify-between items-baseline">
-                      <h4 className="text-xl font-bold text-neutral-900">{exp.position}</h4>
-                      <span className="text-xs font-black text-indigo-500 uppercase tracking-widest">
-                        {exp.startDate} – {exp.endDate}
-                      </span>
-                    </div>
+                    <h4 className="text-xl font-bold text-neutral-900">{exp.position}</h4>
+                    <DateRange
+                      start={exp.startDate}
+                      end={exp.endDate}
+                      className="text-xs font-black text-indigo-500 uppercase tracking-widest"
+                    />
                     <span className="text-lg font-semibold text-neutral-500">{exp.company}</span>
-                    <p className="text-neutral-600 text-sm leading-relaxed mt-2">
-                      {exp.description}
-                    </p>
+                    {exp.description && (
+                      <p className="cv-desc text-neutral-600 text-sm leading-relaxed mt-2 whitespace-pre-line">
+                        {exp.description}
+                      </p>
+                    )}
                   </div>
                 ))}
               </div>
@@ -93,7 +103,7 @@ export default function CreativeTemplate() {
         <div className="flex flex-col gap-12">
           {/* Habilidades con Chips Visuales */}
           {skills.length > 0 && (
-            <section className="bg-neutral-50 p-8 rounded-3xl flex flex-col gap-6">
+            <section className="bg-neutral-50 p-6 rounded-3xl flex flex-col gap-5 box-decoration-clone">
               <h3 className="text-xl font-black text-neutral-900 flex items-center gap-3">
                 <Palette className="w-5 h-5 text-indigo-500" />
                 Skills
@@ -102,7 +112,7 @@ export default function CreativeTemplate() {
                 {skills.map((skill, index) => (
                   <span
                     key={index}
-                    className="px-4 py-2 bg-white border border-neutral-200 rounded-xl text-sm font-bold text-neutral-700 shadow-sm hover:shadow-md hover:border-indigo-200 transition-all"
+                    className="px-3 py-1.5 bg-white border border-neutral-200 rounded-xl text-sm font-bold text-neutral-700 shadow-sm hover:shadow-md hover:border-indigo-200 transition-all"
                   >
                     {skill}
                   </span>
@@ -122,12 +132,14 @@ export default function CreativeTemplate() {
               </h3>
               <div className="flex flex-col gap-6">
                 {education.map((edu) => (
-                  <div key={edu.id} className="flex flex-col gap-1">
+                  <div key={edu.id} className="cv-entry flex flex-col gap-1">
                     <h4 className="font-bold text-neutral-900 leading-tight">{edu.degree}</h4>
                     <p className="text-sm font-semibold text-neutral-500">{edu.institution}</p>
-                    <span className="text-xs font-bold text-indigo-400">
-                      {edu.startDate} – {edu.endDate}
-                    </span>
+                    <DateRange
+                      start={edu.startDate}
+                      end={edu.endDate}
+                      className="text-xs font-bold text-indigo-400"
+                    />
                   </div>
                 ))}
               </div>

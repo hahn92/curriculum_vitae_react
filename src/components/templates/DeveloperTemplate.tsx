@@ -1,15 +1,16 @@
 import { useCVStore } from '../../store/useCVStore';
+import { DateRange } from './parts';
 import { Mail, Phone, Code, Terminal, Database } from 'lucide-react';
 
 export default function DeveloperTemplate() {
   const { personalInfo, experience, education, skills } = useCVStore();
 
   return (
-    <div className="w-full min-h-full flex flex-col font-mono bg-zinc-950 text-zinc-300 print:bg-white print:text-zinc-900 p-8 md:p-12 border-l-4 border-emerald-500 print:block print:h-auto print:min-h-0 print:overflow-visible">
+    <div className="w-full min-h-full flex flex-col font-mono bg-zinc-950 text-zinc-300 print:bg-white print:text-zinc-900 p-12 print:pb-0 border-l-4 border-emerald-500">
       {/* Terminal Header */}
       <header className="mb-10 flex flex-col gap-4">
         <div>
-          <h1 className="text-4xl md:text-5xl font-black tracking-tighter text-emerald-400 print:text-emerald-700 mb-2">
+          <h1 className="text-4xl font-black tracking-tighter text-emerald-400 print:text-emerald-700 mb-2">
             {personalInfo.name || 'Tu Nombre'}
           </h1>
           <p className="text-xl text-zinc-400 print:text-zinc-600 font-bold flex items-center gap-2">
@@ -41,7 +42,7 @@ export default function DeveloperTemplate() {
               <Terminal className="w-5 h-5 text-emerald-500" />
               About_Me
             </h3>
-            <p className="text-zinc-400 print:text-zinc-700 leading-relaxed text-sm whitespace-pre-wrap pl-7">
+            <p className="text-zinc-400 print:text-zinc-700 leading-relaxed text-sm whitespace-pre-line pl-7">
               {personalInfo.summary}
             </p>
           </section>
@@ -74,25 +75,27 @@ export default function DeveloperTemplate() {
             </h3>
             <div className="flex flex-col gap-8 pl-7 border-l border-zinc-800 print:border-zinc-300 ml-2.5">
               {experience.map((exp) => (
-                <div key={exp.id} className="relative pl-6">
+                <div key={exp.id} className="cv-entry relative pl-6">
                   {/* Timeline Dot */}
                   <div className="absolute -left-[29px] top-1.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-4 ring-zinc-950 print:ring-white" />
 
                   <div className="flex flex-col gap-1 mb-2">
-                    <div className="flex flex-col md:flex-row md:justify-between md:items-baseline gap-2">
+                    <div className="flex justify-between items-baseline gap-4">
                       <h4 className="text-base font-bold text-emerald-400 print:text-emerald-700">
                         {exp.position}
                       </h4>
-                      <span className="text-xs font-medium text-emerald-500/70 print:text-zinc-500 whitespace-nowrap">
-                        {exp.startDate} – {exp.endDate}
-                      </span>
+                      <DateRange
+                        start={exp.startDate}
+                        end={exp.endDate}
+                        className="text-xs font-medium text-emerald-500/70 print:text-zinc-500"
+                      />
                     </div>
                     <span className="text-sm font-semibold text-zinc-300 print:text-zinc-800 block">
                       {exp.company}
                     </span>
                   </div>
                   {exp.description && (
-                    <p className="text-sm text-zinc-400 print:text-zinc-600 leading-relaxed whitespace-pre-wrap mt-2">
+                    <p className="cv-desc text-sm text-zinc-400 print:text-zinc-600 leading-relaxed whitespace-pre-line mt-2">
                       {exp.description}
                     </p>
                   )}
@@ -110,16 +113,18 @@ export default function DeveloperTemplate() {
             </h3>
             <div className="flex flex-col gap-6 pl-7">
               {education.map((edu) => (
-                <div key={edu.id} className="flex flex-col gap-1">
+                <div key={edu.id} className="cv-entry flex flex-col gap-1">
                   <h4 className="font-bold text-sm text-emerald-400 print:text-emerald-700">
                     {edu.degree}
                   </h4>
                   <span className="text-sm text-zinc-300 print:text-zinc-800">
                     {edu.institution}
                   </span>
-                  <span className="text-xs font-medium text-zinc-500 mt-0.5">
-                    {edu.startDate} – {edu.endDate}
-                  </span>
+                  <DateRange
+                    start={edu.startDate}
+                    end={edu.endDate}
+                    className="text-xs font-medium text-zinc-500 mt-0.5"
+                  />
                 </div>
               ))}
             </div>
