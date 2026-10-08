@@ -108,23 +108,23 @@ export default function EditorForm() {
             />
           </label>
           <div className="flex gap-4">
-            <label className="flex flex-col gap-1.5 flex-1">
+            <label className="flex flex-col gap-1.5 flex-1 min-w-0">
               <span className="text-xs font-semibold text-neutral-500 uppercase tracking-wider">
                 Email
               </span>
               <input
-                className="p-3 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800 focus:ring-2 focus:ring-indigo-500 outline-none text-sm"
+                className="w-full min-w-0 p-3 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800 focus:ring-2 focus:ring-indigo-500 outline-none text-sm"
                 value={personalInfo.email}
                 onChange={(e) => setPersonalInfo({ email: e.target.value })}
                 placeholder="juan@email.com"
               />
             </label>
-            <label className="flex flex-col gap-1.5 flex-1">
+            <label className="flex flex-col gap-1.5 flex-1 min-w-0">
               <span className="text-xs font-semibold text-neutral-500 uppercase tracking-wider">
                 Teléfono
               </span>
               <input
-                className="p-3 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800 focus:ring-2 focus:ring-indigo-500 outline-none text-sm"
+                className="w-full min-w-0 p-3 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800 focus:ring-2 focus:ring-indigo-500 outline-none text-sm"
                 value={personalInfo.phone}
                 onChange={(e) => setPersonalInfo({ phone: e.target.value })}
                 placeholder="+1 234 567 8900"
@@ -197,13 +197,13 @@ export default function EditorForm() {
               />
               <div className="flex gap-3">
                 <input
-                  className="flex-1 p-2.5 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 focus:ring-2 focus:ring-indigo-500 outline-none text-xs"
+                  className="flex-1 min-w-0 p-2.5 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 focus:ring-2 focus:ring-indigo-500 outline-none text-xs"
                   value={exp.startDate}
                   onChange={(e) => updateExperience(exp.id, { startDate: e.target.value })}
                   placeholder="Inicio (Ej. 2020)"
                 />
                 <input
-                  className="flex-1 p-2.5 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 focus:ring-2 focus:ring-indigo-500 outline-none text-xs"
+                  className="flex-1 min-w-0 p-2.5 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 focus:ring-2 focus:ring-indigo-500 outline-none text-xs"
                   value={exp.endDate}
                   onChange={(e) => updateExperience(exp.id, { endDate: e.target.value })}
                   placeholder="Fin (Ej. Presente)"
@@ -270,13 +270,13 @@ export default function EditorForm() {
               />
               <div className="flex gap-3">
                 <input
-                  className="flex-1 p-2.5 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 focus:ring-2 focus:ring-indigo-500 outline-none text-xs"
+                  className="flex-1 min-w-0 p-2.5 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 focus:ring-2 focus:ring-indigo-500 outline-none text-xs"
                   value={edu.startDate}
                   onChange={(e) => updateEducation(edu.id, { startDate: e.target.value })}
                   placeholder="Inicio"
                 />
                 <input
-                  className="flex-1 p-2.5 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 focus:ring-2 focus:ring-indigo-500 outline-none text-xs"
+                  className="flex-1 min-w-0 p-2.5 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 focus:ring-2 focus:ring-indigo-500 outline-none text-xs"
                   value={edu.endDate}
                   onChange={(e) => updateEducation(edu.id, { endDate: e.target.value })}
                   placeholder="Fin"
