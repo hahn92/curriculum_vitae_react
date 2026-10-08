@@ -20,18 +20,18 @@ pnpm run test:coverage # Run tests with coverage
 **WebCV** is a fully client-side React + TypeScript app for creating and exporting CVs from LinkedIn data. No backend.
 
 **User flow:**
-1. **Landing** (`/`) — Upload LinkedIn CSV exports (Profile, Positions, Education, Skills) or start blank
+1. **Landing** (`/`) — Upload LinkedIn CSV exports (Profile, Positions, Education, Skills, Email Addresses, PhoneNumbers), the LinkedIn `Profile.pdf`, or start blank
 2. **Editor** (`/editor`) — Split view: form sidebar (left) + live CV preview (right)
-3. **Template selector** — Modal to switch between 8 design templates
+3. **Template selector** — Modal with live thumbnails of the 20 design templates
 4. **PDF export** — Browser print-to-PDF via `usePdfDownload` hook
 
 **Key directories:**
 - `src/pages/` — `Landing.tsx` (CSV upload) and `Editor.tsx` (main editor)
-- `src/components/templates/` — 8 CV template components; add new ones here and register in `index.ts`
+- `src/components/templates/` — 20 CV template components, registered in `index.ts`; shared pieces in `parts.tsx` (`DateRange`, `InlineList`) and `utils.ts`
 - `src/store/useCVStore.ts` — Single Zustand store holding all CV state (`personalInfo`, `experience`, `education`, `skills`, `templateId`)
-- `src/services/linkedInExportParser.ts` — Parses LinkedIn CSV exports into store-compatible data
+- `src/services/linkedInExportParser.ts` — Recognises LinkedIn export files by exact name and replaces the whole CV via the store's `loadCV`; CSV parsing (RFC 4180: multi-line quoted fields, `""`, BOM, CRLF) lives in `csv.ts`
 - `src/services/linkedInPdfParser.ts` — Parses LinkedIn `Profile.pdf` using `pdfjs-dist` (heuristic text extraction)
-- `src/hooks/usePdfDownload.ts` — PDF generation via browser print
+- `src/hooks/usePdfDownload.ts` — PDF generation via browser print; the print rules live in `src/index.css`
 
 **Data model** (Zustand store interfaces exported from `useCVStore.ts`):
 - `PersonalInfo`: `name`, `title`, `email`, `phone`, `summary`
@@ -45,6 +45,25 @@ pnpm run test:coverage # Run tests with coverage
 
 ## Adding a New Template
 
-1. Create `src/components/templates/MyTemplate.tsx` — accept `CVData` props from the store
-2. Register it in `src/components/templates/index.ts`
-3. Add an entry in `TemplateSelector.tsx` so it appears in the picker UI
+1. Create `src/components/templates/MyTemplate.tsx`; it reads its data with `useCVStore()`
+2. Register it in `src/components/templates/index.ts` (the selector and the editor read that list)
+
+The preview sheet is always laid out at 210 mm and printed on A4 with `@page { margin: 0 }`;
+`#cv-preview` repeats a 10 mm safety padding on every printed page (`box-decoration-break: clone`).
+Templates must follow these rules or the PDF breaks:
+
+- **No responsive prefixes** (`sm:`, `md:`…): Chrome evaluates media queries at ~730 px when
+  printing, so `md:` layouts silently collapse to one column in the PDF.
+- Put `print:pb-0` on the element that carries the template's bottom padding; otherwise the
+  trailing padding can spill onto an extra blank page.
+- Mark each record (job, degree) with `cv-entry` and its long text with `cv-desc`
+  (`whitespace-pre-line`): short records never split, long ones split only inside the description.
+  Never put `cv-entry` on a tall container (e.g. a skills list): an unbreakable grid item pushes
+  the whole grid row to the next page.
+- Render dates with `<DateRange>` (no orphan "–" when a date is missing).
+- Full-page colours (sidebars, tinted paper) go in `printBackground` in `index.ts`, exported from
+  the template as `PRINT_BACKGROUND` with the same sidebar width; the editor paints it on `<html>`,
+  the only background Chrome repeats on every page. `position: fixed` layers do not repeat.
+
+To check a template, print a long CV and a short one: no text closer than ~7 mm to any edge,
+no blank trailing page, and the short CV fits on one page.
