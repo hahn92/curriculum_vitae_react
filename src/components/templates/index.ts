@@ -10,6 +10,20 @@ import ExecutiveTemplate, {
   PRINT_BACKGROUND as executivePrintBackground,
 } from './ExecutiveTemplate';
 import DeveloperTemplate from './DeveloperTemplate';
+import ElegantTemplate from './ElegantTemplate';
+import TimelineTemplate from './TimelineTemplate';
+import CorporateTemplate, {
+  PRINT_BACKGROUND as corporatePrintBackground,
+} from './CorporateTemplate';
+import NordicTemplate, { PRINT_BACKGROUND as nordicPrintBackground } from './NordicTemplate';
+import BoldTemplate from './BoldTemplate';
+import MonogramTemplate from './MonogramTemplate';
+import EmeraldTemplate, { PRINT_BACKGROUND as emeraldPrintBackground } from './EmeraldTemplate';
+import AtsTemplate from './AtsTemplate';
+import CardsTemplate, { PRINT_BACKGROUND as cardsPrintBackground } from './CardsTemplate';
+import EditorialTemplate from './EditorialTemplate';
+import SwissTemplate from './SwissTemplate';
+import CoralTemplate from './CoralTemplate';
 import type { ComponentType } from 'react';
 
 export interface TemplateDefinition {
@@ -84,6 +98,98 @@ export const templates: TemplateDefinition[] = [
     thumbnailColor: 'bg-zinc-950 border border-emerald-500',
     description: 'Estética de código monoespaciada con acentos verdes para perfiles de TI.',
   },
+  {
+    id: 'ats',
+    name: 'ATS Clásico',
+    component: AtsTemplate,
+    thumbnailColor: 'bg-white border border-neutral-400',
+    description:
+      'Una columna, texto plano y títulos estándar: la opción más segura para los filtros automáticos de candidatos.',
+  },
+  {
+    id: 'elegant',
+    name: 'Elegante Serif',
+    component: ElegantTemplate,
+    thumbnailColor: 'bg-rose-900',
+    description: 'Cabecera centrada con doble filete y tipografía clásica en tonos vino.',
+  },
+  {
+    id: 'timeline',
+    name: 'Línea de Tiempo',
+    component: TimelineTemplate,
+    thumbnailColor: 'bg-teal-600',
+    description:
+      'Tu trayectoria y formación sobre una línea de tiempo vertical, con fechas a la vista.',
+  },
+  {
+    id: 'corporate',
+    name: 'Corporativo Azul',
+    component: CorporateTemplate,
+    thumbnailColor: 'bg-blue-900',
+    printBackground: corporatePrintBackground,
+    description: 'Banda azul a sangre y columna derecha para contacto, habilidades y estudios.',
+  },
+  {
+    id: 'nordic',
+    name: 'Nórdico',
+    component: NordicTemplate,
+    thumbnailColor: 'bg-[#e9e4da] border border-[#b9c6bd]',
+    printBackground: nordicPrintBackground,
+    description: 'Papel cálido, mucho aire y acentos verde salvia. Sereno y muy legible.',
+  },
+  {
+    id: 'bold',
+    name: 'Impacto Audaz',
+    component: BoldTemplate,
+    thumbnailColor: 'bg-amber-300 border-4 border-neutral-900',
+    description:
+      'Nombre en grande, negro y amarillo: para destacar en sectores creativos y comerciales.',
+  },
+  {
+    id: 'monogram',
+    name: 'Monograma',
+    component: MonogramTemplate,
+    thumbnailColor: 'bg-purple-800',
+    description: 'Tus iniciales en un sello circular y detalles en ciruela. Personal y refinado.',
+  },
+  {
+    id: 'emerald',
+    name: 'Lateral Esmeralda',
+    component: EmeraldTemplate,
+    thumbnailColor: 'bg-emerald-900',
+    printBackground: emeraldPrintBackground,
+    description:
+      'Barra lateral verde con tu nombre, contacto y habilidades; experiencia a la derecha.',
+  },
+  {
+    id: 'cards',
+    name: 'Tarjetas',
+    component: CardsTemplate,
+    thumbnailColor: 'bg-slate-200 border border-sky-400',
+    printBackground: cardsPrintBackground,
+    description: 'Cada sección en su propia tarjeta sobre fondo gris claro, con acentos celestes.',
+  },
+  {
+    id: 'editorial',
+    name: 'Editorial',
+    component: EditorialTemplate,
+    thumbnailColor: 'bg-neutral-50 border-t-8 border-neutral-900',
+    description: 'Estilo revista: titular Didot, letra capitular y experiencia a dos columnas.',
+  },
+  {
+    id: 'swiss',
+    name: 'Suizo',
+    component: SwissTemplate,
+    thumbnailColor: 'bg-red-600',
+    description: 'Retícula tipográfica suiza en Helvetica, con etiquetas de sección en rojo.',
+  },
+  {
+    id: 'coral',
+    name: 'Coral',
+    component: CoralTemplate,
+    thumbnailColor: 'bg-gradient-to-r from-orange-500 to-rose-500',
+    description: 'Banda en degradado coral, iniciales destacadas e iconos en cada sección.',
+  },
 ];
 
 export type TemplateId =
@@ -94,4 +200,16 @@ export type TemplateId =
   | 'academic'
   | 'compact'
   | 'executive'
-  | 'developer';
+  | 'developer'
+  | 'ats'
+  | 'elegant'
+  | 'timeline'
+  | 'corporate'
+  | 'nordic'
+  | 'bold'
+  | 'monogram'
+  | 'emerald'
+  | 'cards'
+  | 'editorial'
+  | 'swiss'
+  | 'coral';

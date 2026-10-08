@@ -46,6 +46,7 @@ export default function TemplateSelector({ isOpen, onClose }: TemplateSelectorPr
             {templates.map((t) => (
               <button
                 key={t.id}
+                data-template-id={t.id}
                 onClick={() => {
                   setTemplate(t.id);
                   onClose();
@@ -56,10 +57,18 @@ export default function TemplateSelector({ isOpen, onClose }: TemplateSelectorPr
                     : 'border-neutral-100 dark:border-neutral-800 hover:border-indigo-300 dark:hover:border-neutral-600'
                 }`}
               >
-                {/* Previsualización "Mini" */}
+                {/* Miniatura real: la parte superior de la hoja con los datos del CV */}
                 <div
-                  className={`h-40 ${t.thumbnailColor} relative overflow-hidden transition-transform duration-500 group-hover:scale-105`}
+                  className={`h-52 ${t.thumbnailColor} relative overflow-hidden flex justify-center pt-4 transition-transform duration-500 group-hover:scale-105`}
                 >
+                  <div
+                    aria-hidden
+                    style={{ zoom: 0.36 }}
+                    className="pointer-events-none w-[210mm] min-h-[297mm] shrink-0 flex flex-col bg-white text-neutral-900 shadow-xl [overflow-wrap:anywhere]"
+                  >
+                    <t.component />
+                  </div>
+
                   {/* Overlay decorativo interior */}
                   <div className="absolute inset-0 bg-gradient-to-tr from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
 
