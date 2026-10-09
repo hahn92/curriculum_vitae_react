@@ -45,7 +45,7 @@ export default function AcademicTemplate() {
             </h3>
             <div className="flex flex-col gap-6">
               {education.map((edu) => (
-                <div key={edu.id} className="cv-entry grid grid-cols-[120px_1fr] gap-8">
+                <div key={edu.id} className="cv-entry grid grid-cols-[136px_1fr] gap-8">
                   <span className="text-sm font-bold text-neutral-500 italic">
                     <DateRange start={edu.startDate} end={edu.endDate} />
                   </span>
@@ -67,7 +67,7 @@ export default function AcademicTemplate() {
             </h3>
             <div className="flex flex-col gap-8">
               {experience.map((exp) => (
-                <div key={exp.id} className="cv-entry grid grid-cols-[120px_1fr] gap-8">
+                <div key={exp.id} className="cv-entry grid grid-cols-[136px_1fr] gap-8">
                   <span className="text-sm font-bold text-neutral-500 italic">
                     <DateRange start={exp.startDate} end={exp.endDate} />
                   </span>

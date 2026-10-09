@@ -98,7 +98,12 @@ export default function ElegantTemplate() {
           <section>
             <SectionTitle>Competencias</SectionTitle>
             <p className="text-center text-[14.5px] leading-loose text-stone-700">
-              <InlineList items={skills} separator="·" separatorClassName="text-rose-900" nowrap />
+              <InlineList
+                items={skills}
+                separator="·"
+                separatorClassName="text-rose-900"
+                keepTogether
+              />
             </p>
           </section>
         )}

@@ -64,7 +64,9 @@ PDF breaks:
   (`whitespace-pre-line`): short records never split, long ones split only inside the description.
   Never put `cv-entry` on a tall container (e.g. a skills list): an unbreakable grid item pushes
   the whole grid row to the next page.
-- Render dates with `<DateRange>` (no orphan "–" when a date is missing).
+- Render dates with `<DateRange>` (no orphan "–" when a date is missing). Never put
+  `whitespace-nowrap` on variable-length text (dates, skills) inside a fixed-width column:
+  imported dates can be long ("septiembre de 2019") and will spill over the next column.
 - Full-page colours (sidebars, tinted paper) go in `printBackground` in `index.ts`, exported from
   the template as `PRINT_BACKGROUND` with the same sidebar width in plain px; the editor paints it
   on `<html>`, the only background Chrome repeats on every page. `position: fixed` layers do not

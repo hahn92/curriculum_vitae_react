@@ -1,6 +1,6 @@
 import { useCVStore } from '../../store/useCVStore';
 import { DateRange } from './parts';
-import { Mail, Phone, Palette } from 'lucide-react';
+import { Mail, Phone, Palette, Quote } from 'lucide-react';
 
 export default function CreativeTemplate() {
   const { personalInfo, experience, education, skills } = useCVStore();
@@ -52,12 +52,7 @@ export default function CreativeTemplate() {
           {/* Resumen con estilo de cita */}
           {personalInfo.summary && (
             <section className="relative">
-              <span
-                aria-hidden
-                className="absolute -left-5 -top-4 text-6xl text-indigo-100 font-serif"
-              >
-                "
-              </span>
+              <Quote aria-hidden className="absolute -left-6 -top-4 h-9 w-9 text-indigo-100" />
               <p className="relative text-lg text-neutral-700 leading-relaxed font-medium italic whitespace-pre-line">
                 {personalInfo.summary}
               </p>

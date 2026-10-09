@@ -108,7 +108,7 @@ export default function EditorialTemplate() {
                     items={skills}
                     separator="/"
                     separatorClassName="text-red-700"
-                    nowrap
+                    keepTogether
                   />
                 </p>
               </section>

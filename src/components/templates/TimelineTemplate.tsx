@@ -21,10 +21,10 @@ function TimelineItem({
   children: ReactNode;
 }) {
   return (
-    <div className="cv-entry grid grid-cols-[96px_1fr]">
+    <div className="cv-entry grid grid-cols-[112px_1fr]">
       <div className="pr-5 pt-px text-right text-[12px] font-semibold leading-5 text-teal-700">
-        {start && <div className="whitespace-nowrap">{start}</div>}
-        {end && <div className="whitespace-nowrap text-slate-400">{end}</div>}
+        {start && <div>{start}</div>}
+        {end && <div className="text-slate-400">{end}</div>}
       </div>
       <div className="relative border-l-2 border-teal-100 pl-6 pb-7">
         <span className="absolute -left-[7px] top-1 h-3 w-3 rounded-full border-2 border-teal-600 bg-white" />
