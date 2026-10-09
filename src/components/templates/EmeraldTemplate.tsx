@@ -6,8 +6,10 @@ import { getInitials } from './utils';
 
 const SIDEBAR_WIDTH = 255;
 
-/** Fondo de cada página impresa: la franja de la barra lateral, con su mismo ancho. */
-export const PRINT_BACKGROUND = `linear-gradient(to right, #064e3b ${SIDEBAR_WIDTH}px, #ffffff ${SIDEBAR_WIDTH}px)`;
+/**
+ * Fondo de cada página impresa: la franja de la barra lateral, con su mismo ancho.
+ * Va en px de página: Chrome pinta este fondo sin la escala de impresión (ver index.css). */
+export const PRINT_BACKGROUND = `linear-gradient(to right, #064e3b ${SIDEBAR_WIDTH}px, #ffffff 0)`;
 
 function SideTitle({ children }: { children: ReactNode }) {
   return (

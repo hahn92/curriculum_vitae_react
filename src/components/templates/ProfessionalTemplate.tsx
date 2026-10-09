@@ -3,8 +3,10 @@ import { DateRange } from './parts';
 
 const SIDEBAR_WIDTH = 280;
 
-/** Fondo de cada página impresa: la franja de la barra lateral, con su mismo ancho. */
-export const PRINT_BACKGROUND = `linear-gradient(to right, #0f172a ${SIDEBAR_WIDTH}px, #ffffff ${SIDEBAR_WIDTH}px)`;
+/**
+ * Fondo de cada página impresa: la franja de la barra lateral, con su mismo ancho.
+ * Va en px de página: Chrome pinta este fondo sin la escala de impresión (ver index.css). */
+export const PRINT_BACKGROUND = `linear-gradient(to right, #0f172a ${SIDEBAR_WIDTH}px, #ffffff 0)`;
 
 export default function ProfessionalTemplate() {
   const { personalInfo, experience, education, skills } = useCVStore();

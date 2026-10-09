@@ -4,8 +4,10 @@ import { DateRange } from './parts';
 
 const SIDEBAR_WIDTH = 250;
 
-/** Fondo de cada página impresa: la columna derecha gris, con el mismo ancho que la barra. */
-export const PRINT_BACKGROUND = `linear-gradient(to left, #f1f5f9 ${SIDEBAR_WIDTH}px, #ffffff ${SIDEBAR_WIDTH}px)`;
+/**
+ * Fondo de cada página impresa: la columna derecha gris, con el mismo ancho que la barra.
+ * Va en px de página: Chrome pinta este fondo sin la escala de impresión (ver index.css). */
+export const PRINT_BACKGROUND = `linear-gradient(to left, #f1f5f9 ${SIDEBAR_WIDTH}px, #ffffff 0)`;
 
 function MainTitle({ children }: { children: ReactNode }) {
   return (

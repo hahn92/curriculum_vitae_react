@@ -8,6 +8,8 @@
 :root {
   /* Margen de seguridad superior e inferior de cada página impresa. */
   --cv-page-gap: 10mm;
+  /* Ancho del papel (A4). */
+  --cv-paper-width: 210mm;
 }
 
 #cv-preview {
@@ -59,6 +61,16 @@
     margin: 0;
   }
 
+  /* Anula la escala del diálogo de impresión. Chrome la aplica maquetando la página a
+     ancho_del_papel / escala, así que 100vw / ancho_del_papel = 1 / escala, y ampliar la
+     hoja por ese factor deja el PDF a tamaño real. Hace falta porque, cuando la página
+     declara su tamaño con @page, Chrome oculta el control "Escala" al guardar como PDF
+     pero sigue aplicando la última escala personalizada (p. ej. un 27 %). El fondo de
+     <html> no lleva esta compensación: Chrome lo pinta en px de página, sin escalar. */
+  :root {
+    --cv-print-zoom: calc(100vw / var(--cv-paper-width));
+  }
+
   /* El fondo de <html> se pinta a hoja completa en cada página: así las franjas laterales
      y el papel tintado llegan hasta abajo también en la última. Lo fija Editor.tsx a
      partir del printBackground de la plantilla. */
@@ -98,7 +110,7 @@
      borde; ahí el espacio lo da la propia plantilla. */
   #cv-preview {
     display: block !important;
-    width: 210mm !important;
+    width: var(--cv-paper-width) !important;
     max-width: none !important;
     min-height: 0 !important;
     margin: calc(-1 * var(--cv-page-gap)) 0 0 !important;
@@ -109,8 +121,8 @@
     background: transparent !important;
     box-shadow: none !important;
     border-radius: 0 !important;
-    /* La vista previa se escala para caber en pantalla; el PDF va siempre a tamaño real. */
-    zoom: 1 !important;
+    /* En pantalla la vista previa se reduce para caber; al imprimir se compensa la escala. */
+    zoom: var(--cv-print-zoom) !important;
   }
 
   #cv-preview > * {
