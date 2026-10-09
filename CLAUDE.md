@@ -48,9 +48,13 @@ pnpm run test:coverage # Run tests with coverage
 1. Create `src/components/templates/MyTemplate.tsx`; it reads its data with `useCVStore()`
 2. Register it in `src/components/templates/index.ts` (the selector and the editor read that list)
 
-The preview sheet is always laid out at 210 mm and printed on A4 with `@page { margin: 0 }`;
-`#cv-preview` repeats a 10 mm safety padding on every printed page (`box-decoration-break: clone`).
-Templates must follow these rules or the PDF breaks:
+The preview sheet is always laid out at the chosen paper width (A4 or Carta, `src/paper.ts`) and
+printed on that paper with `@page { margin: 0 }`; `#cv-preview` repeats a 10 mm safety padding on
+every printed page (`box-decoration-break: clone`). In print, `#cv-preview` gets
+`zoom: calc(100vw / paper width)`, which cancels the dialog's scale: when a page declares
+`@page size`, Chrome hides the "Scale" control for Save as PDF but still applies the last custom
+scale (a sticky 27 % shrank the whole CV into a corner). Templates must follow these rules or the
+PDF breaks:
 
 - **No responsive prefixes** (`sm:`, `md:`…): Chrome evaluates media queries at ~730 px when
   printing, so `md:` layouts silently collapse to one column in the PDF.
@@ -62,8 +66,11 @@ Templates must follow these rules or the PDF breaks:
   the whole grid row to the next page.
 - Render dates with `<DateRange>` (no orphan "–" when a date is missing).
 - Full-page colours (sidebars, tinted paper) go in `printBackground` in `index.ts`, exported from
-  the template as `PRINT_BACKGROUND` with the same sidebar width; the editor paints it on `<html>`,
-  the only background Chrome repeats on every page. `position: fixed` layers do not repeat.
+  the template as `PRINT_BACKGROUND` with the same sidebar width in plain px; the editor paints it
+  on `<html>`, the only background Chrome repeats on every page. `position: fixed` layers do not
+  repeat. Chrome paints that background in page px, outside the scale compensation, so do not
+  multiply its stops by any zoom.
 
-To check a template, print a long CV and a short one: no text closer than ~7 mm to any edge,
-no blank trailing page, and the short CV fits on one page.
+To check a template, print a long CV and a short one on both papers and at a non-100 % scale
+(e.g. CDP `Page.printToPDF` with `scale: 0.27`): no text closer than ~7 mm to any edge, no blank
+trailing page, the short CV fits on one page, and pages match the 100 % output.
