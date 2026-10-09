@@ -4,12 +4,12 @@ import EditorForm from '../components/EditorForm';
 import { Download, Loader2 } from 'lucide-react';
 import { usePdfDownload } from '../hooks/usePdfDownload';
 import { templates } from '../components/templates';
-
-/** Ancho de una hoja A4 en px CSS (96 px por pulgada). */
-const A4_WIDTH_PX = (210 / 25.4) * 96;
+import { PAPERS, paperWidthPx } from '../paper';
 
 export default function Editor() {
-  const { personalInfo, templateId } = useCVStore();
+  const { personalInfo, templateId, paper: paperId } = useCVStore();
+  const paper = PAPERS[paperId];
+  const sheetWidthPx = paperWidthPx(paper);
   const mainRef = useRef<HTMLElement>(null);
   const [previewZoom, setPreviewZoom] = useState(1);
 
@@ -31,23 +31,35 @@ export default function Editor() {
     };
   }, [selected.printBackground]);
 
-  // La hoja siempre se maqueta a 210 mm, como en el PDF, y se reduce con zoom si el panel
-  // es más estrecho. Así la vista previa no cambia de diseño según el tamaño de la ventana.
+  // Ancho del papel para el CSS de impresión (hoja y compensación de escala, ver index.css).
+  useEffect(() => {
+    const rootStyle = document.documentElement.style;
+    rootStyle.setProperty('--cv-paper-width', `${paper.widthMm}mm`);
+    return () => {
+      rootStyle.removeProperty('--cv-paper-width');
+    };
+  }, [paper.widthMm]);
+
+  // La hoja siempre se maqueta al ancho del papel, como en el PDF, y se reduce con zoom si
+  // el panel es más estrecho. Así la vista previa no cambia de diseño según la ventana.
   useEffect(() => {
     const main = mainRef.current;
     if (!main) return;
     const observer = new ResizeObserver(([entry]) => {
-      setPreviewZoom(Math.min(1, entry.contentRect.width / A4_WIDTH_PX));
+      setPreviewZoom(Math.min(1, entry.contentRect.width / sheetWidthPx));
     });
     observer.observe(main);
     return () => observer.disconnect();
-  }, []);
+  }, [sheetWidthPx]);
 
   return (
     <div
       id="editor-layout"
       className="min-h-screen bg-neutral-200 dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100 flex flex-col md:flex-row p-4 gap-6"
     >
+      {/* Tamaño de la página impresa: el del papel elegido, sin márgenes (ver index.css) */}
+      <style>{`@page { size: ${paper.widthMm}mm ${paper.heightMm}mm; margin: 0; }`}</style>
+
       {/* Sidebar - Formulario (oculto al imprimir) */}
       <div id="editor-sidebar">
         <EditorForm />
@@ -59,11 +71,15 @@ export default function Editor() {
         id="editor-main"
         className="flex-1 overflow-y-auto flex items-start justify-center py-4 relative font-sans"
       >
-        {/* A4 Paper */}
+        {/* Hoja con el tamaño del papel elegido */}
         <div
           id="cv-preview"
-          style={{ zoom: previewZoom }}
-          className="w-[210mm] shrink-0 min-h-[297mm] shadow-2xl bg-white text-neutral-900 rounded-sm overflow-hidden flex flex-col mb-24"
+          style={{
+            zoom: previewZoom,
+            width: `${paper.widthMm}mm`,
+            minHeight: `${paper.heightMm}mm`,
+          }}
+          className="shrink-0 shadow-2xl bg-white text-neutral-900 rounded-sm overflow-hidden flex flex-col mb-24"
         >
           <SelectedTemplate />
         </div>

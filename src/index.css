@@ -8,7 +8,7 @@
 :root {
   /* Margen de seguridad superior e inferior de cada página impresa. */
   --cv-page-gap: 10mm;
-  /* Ancho del papel (A4). */
+  /* Ancho del papel elegido (A4 o Carta); lo fija Editor.tsx. */
   --cv-paper-width: 210mm;
 }
 
@@ -17,7 +17,7 @@
   overflow-wrap: anywhere;
 }
 
-/* En pantalla la plantilla ocupa al menos toda la hoja A4 (barras laterales hasta abajo). */
+/* En pantalla la plantilla ocupa al menos toda la hoja (barras laterales hasta abajo). */
 #cv-preview > * {
   flex: 1 0 auto;
 }
@@ -55,9 +55,9 @@
    ══════════════════════════════════════ */
 @media print {
   /* Sin margen de página: los fondos de color llegan al borde de la hoja y el navegador
-     no añade cabecera ni pie (URL, fecha). El margen lo pone #cv-preview. */
+     no añade cabecera ni pie (URL, fecha). El margen lo pone #cv-preview. El tamaño
+     (A4 o Carta) lo declara Editor.tsx según el papel elegido. */
   @page {
-    size: A4 portrait;
     margin: 0;
   }
 

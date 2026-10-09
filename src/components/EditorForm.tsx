@@ -14,6 +14,7 @@ import {
 import { useState } from 'react';
 import TemplateSelector from './TemplateSelector';
 import { templates } from './templates';
+import { PAPERS, type PaperId } from '../paper';
 
 export default function EditorForm() {
   const [isSelectorOpen, setIsSelectorOpen] = useState(false);
@@ -32,6 +33,8 @@ export default function EditorForm() {
     addSkill,
     removeSkill,
     templateId,
+    paper,
+    setPaper,
   } = useCVStore();
 
   const currentTemplate = templates.find((t) => t.id === templateId) || templates[0];
@@ -76,6 +79,30 @@ export default function EditorForm() {
         </button>
 
         <TemplateSelector isOpen={isSelectorOpen} onClose={() => setIsSelectorOpen(false)} />
+
+        {/* Papel de la hoja y del PDF */}
+        <div className="flex items-center justify-between gap-4">
+          <span className="text-xs font-semibold text-neutral-500 uppercase tracking-wider">
+            Papel
+          </span>
+          <div className="flex bg-neutral-100 dark:bg-neutral-800 rounded-xl p-1 gap-1">
+            {(Object.keys(PAPERS) as PaperId[]).map((id) => (
+              <button
+                key={id}
+                data-paper-id={id}
+                onClick={() => setPaper(id)}
+                aria-pressed={paper === id}
+                className={`px-4 py-1.5 rounded-lg text-sm font-semibold transition-colors ${
+                  paper === id
+                    ? 'bg-indigo-600 text-white shadow'
+                    : 'text-neutral-500 hover:text-neutral-900 dark:hover:text-white'
+                }`}
+              >
+                {PAPERS[id].label}
+              </button>
+            ))}
+          </div>
+        </div>
       </section>
 
       {/* Información Personal */}

@@ -1,6 +1,7 @@
 import { X, Check } from 'lucide-react';
 import { useCVStore } from '../store/useCVStore';
 import { templates } from './templates';
+import { PAPERS } from '../paper';
 
 interface TemplateSelectorProps {
   isOpen: boolean;
@@ -8,7 +9,8 @@ interface TemplateSelectorProps {
 }
 
 export default function TemplateSelector({ isOpen, onClose }: TemplateSelectorProps) {
-  const { templateId, setTemplate } = useCVStore();
+  const { templateId, setTemplate, paper: paperId } = useCVStore();
+  const paper = PAPERS[paperId];
 
   if (!isOpen) return null;
 
@@ -63,8 +65,12 @@ export default function TemplateSelector({ isOpen, onClose }: TemplateSelectorPr
                 >
                   <div
                     aria-hidden
-                    style={{ zoom: 0.36 }}
-                    className="pointer-events-none w-[210mm] min-h-[297mm] shrink-0 flex flex-col bg-white text-neutral-900 shadow-xl [overflow-wrap:anywhere]"
+                    style={{
+                      zoom: 0.36,
+                      width: `${paper.widthMm}mm`,
+                      minHeight: `${paper.heightMm}mm`,
+                    }}
+                    className="pointer-events-none shrink-0 flex flex-col bg-white text-neutral-900 shadow-xl [overflow-wrap:anywhere]"
                   >
                     <t.component />
                   </div>

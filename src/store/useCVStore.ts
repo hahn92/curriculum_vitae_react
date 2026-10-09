@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { defaultPaper, type PaperId } from '../paper';
 
 export interface PersonalInfo {
   name: string;
@@ -58,6 +59,9 @@ interface CVState {
 
   templateId: string;
   setTemplate: (id: string) => void;
+
+  paper: PaperId;
+  setPaper: (paper: PaperId) => void;
 }
 
 const generateId = () => Math.random().toString(36).substring(2, 9);
@@ -125,4 +129,7 @@ export const useCVStore = create<CVState>((set) => ({
 
   templateId: 'modern',
   setTemplate: (templateId) => set({ templateId }),
+
+  paper: defaultPaper(globalThis.navigator?.language),
+  setPaper: (paper) => set({ paper }),
 }));
