@@ -15,6 +15,15 @@ pnpm run test:coverage # Run tests with coverage
 
 > **Note:** Pre-commit hooks (Husky) run lint-staged, full lint, and test coverage on every commit.
 
+## Deployment
+
+Every push to `main` on GitHub publishes https://cv.hahndev.com
+(`.github/workflows/publicar.yml`): types, lint, tests, `pnpm audit --prod` and build, then the
+result is committed to `hahn92/curriculum_vitae`, the repository GitHub Pages serves. Never edit
+that repository by hand. It needs the `WEB_DEPLOY_KEY` secret (SSH deploy key with write access
+to that repository). Google Analytics is added at build time only when `GA_ID` is set. If the site
+does not serve the new version, the workflow reverts the publication.
+
 ## Architecture
 
 **WebCV** is a fully client-side React + TypeScript app for creating and exporting CVs from LinkedIn data. No backend.
