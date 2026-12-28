@@ -4,7 +4,7 @@ import { DateRange } from './parts';
 
 function SectionTitle({ children }: { children: ReactNode }) {
   return (
-    <h2 className="mb-4 inline-block bg-neutral-900 px-3 py-1 text-[13px] font-black uppercase tracking-[0.18em] text-white">
+    <h2 className="mb-4 w-fit bg-neutral-900 px-3 py-1 text-[13px] font-black uppercase tracking-[0.18em] text-white">
       {children}
     </h2>
   );
@@ -17,7 +17,7 @@ export default function BoldTemplate() {
   return (
     <div className="w-full min-h-full flex flex-col bg-white px-12 pt-12 pb-12 print:pb-0 text-neutral-900 font-['Futura','Century_Gothic','Avenir_Next','Trebuchet_MS',sans-serif]">
       <header className="border-b-[6px] border-neutral-900 pb-6">
-        <h1 className="text-[50px] font-black uppercase leading-[0.95] tracking-tight">
+        <h1 className="text-[50px] font-black uppercase leading-[1.08] tracking-tight">
           {personalInfo.name || 'Tu Nombre'}
         </h1>
         <p className="mt-4 text-[19px] font-bold leading-snug">
@@ -35,54 +35,15 @@ export default function BoldTemplate() {
         )}
       </header>
 
-      <div className="mt-8 grid grid-cols-[1fr_200px] gap-10 items-start">
-        <div className="flex flex-col gap-9">
-          {personalInfo.summary && (
-            <section>
-              <SectionTitle>Perfil</SectionTitle>
-              <p className="text-[14.5px] font-medium leading-relaxed whitespace-pre-line">
-                {personalInfo.summary}
-              </p>
-            </section>
-          )}
-
-          {experience.length > 0 && (
-            <section>
-              <SectionTitle>Experiencia</SectionTitle>
-              <div className="flex flex-col gap-7">
-                {experience.map((exp) => (
-                  <article key={exp.id} className="cv-entry border-l-4 border-amber-300 pl-4">
-                    <h3 className="text-[16px] font-extrabold uppercase leading-snug">
-                      {exp.position}
-                    </h3>
-                    <div className="flex flex-wrap justify-between items-baseline gap-x-4 text-[13.5px]">
-                      <span className="font-bold text-neutral-600">{exp.company}</span>
-                      <DateRange
-                        start={exp.startDate}
-                        end={exp.endDate}
-                        className="text-[12px] font-bold uppercase tracking-wider text-neutral-500"
-                      />
-                    </div>
-                    {exp.description && (
-                      <p className="cv-desc mt-2 text-[13.5px] leading-relaxed text-neutral-700 whitespace-pre-line">
-                        {exp.description}
-                      </p>
-                    )}
-                  </article>
-                ))}
-              </div>
-            </section>
-          )}
-        </div>
-
-        <div className="flex flex-col gap-9">
+      <div className="mt-8 cv-columns [--cv-side:200px] [--cv-gap:40px]">
+        <div className="cv-side space-y-9">
           {skills.length > 0 && (
             <section>
-              <SectionTitle>Skills</SectionTitle>
+              <SectionTitle>Habilidades</SectionTitle>
               <div className="flex flex-wrap gap-1.5">
-                {skills.map((skill) => (
+                {skills.map((skill, index) => (
                   <span
-                    key={skill}
+                    key={index}
                     className="border-2 border-neutral-900 px-2 py-0.5 text-[11.5px] font-bold uppercase"
                   >
                     {skill}
@@ -95,7 +56,7 @@ export default function BoldTemplate() {
           {education.length > 0 && (
             <section>
               <SectionTitle>Estudios</SectionTitle>
-              <div className="flex flex-col gap-5 text-[13px]">
+              <div className="space-y-5 text-[13px]">
                 {education.map((edu) => (
                   <div key={edu.id} className="cv-entry">
                     <h3 className="font-extrabold leading-snug">{edu.degree}</h3>
@@ -106,6 +67,45 @@ export default function BoldTemplate() {
                       className="text-[12px] font-bold text-neutral-500"
                     />
                   </div>
+                ))}
+              </div>
+            </section>
+          )}
+        </div>
+
+        <div className="cv-main space-y-9">
+          {personalInfo.summary && (
+            <section>
+              <SectionTitle>Perfil</SectionTitle>
+              <p className="text-[14.5px] font-medium leading-relaxed whitespace-pre-line">
+                {personalInfo.summary}
+              </p>
+            </section>
+          )}
+
+          {experience.length > 0 && (
+            <section>
+              <SectionTitle>Experiencia</SectionTitle>
+              <div className="space-y-7">
+                {experience.map((exp) => (
+                  <article key={exp.id} className="cv-entry border-l-4 border-amber-300 pl-4">
+                    <h3 className="text-[16px] font-extrabold uppercase leading-snug">
+                      {exp.position}
+                    </h3>
+                    <div className="flex flex-wrap justify-between items-baseline gap-x-4 text-[13.5px]">
+                      <p className="font-bold text-neutral-600">{exp.company}</p>
+                      <DateRange
+                        start={exp.startDate}
+                        end={exp.endDate}
+                        className="text-[12px] font-bold uppercase tracking-wider text-neutral-500"
+                      />
+                    </div>
+                    {exp.description && (
+                      <p className="cv-desc mt-2 text-[13.5px] leading-relaxed text-neutral-700 whitespace-pre-line">
+                        {exp.description}
+                      </p>
+                    )}
+                  </article>
                 ))}
               </div>
             </section>

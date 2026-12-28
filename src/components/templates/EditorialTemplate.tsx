@@ -39,7 +39,7 @@ export default function EditorialTemplate() {
         <div className="mt-5 border-b-[3px] border-double border-neutral-900" />
       </header>
 
-      <div className="mt-7 flex flex-col gap-8">
+      <div className="mt-7 space-y-8">
         {personalInfo.summary && (
           <p className="text-[15px] leading-relaxed text-justify whitespace-pre-line first-letter:float-left first-letter:mr-2 first-letter:mt-1 first-letter:font-['Didot','Bodoni_72',Georgia,serif] first-letter:text-[58px] first-letter:leading-[0.8] first-letter:text-red-700">
             {personalInfo.summary}
@@ -82,7 +82,7 @@ export default function EditorialTemplate() {
             {education.length > 0 && (
               <section>
                 <SectionTitle>Formación</SectionTitle>
-                <div className="flex flex-col gap-4 text-[13.5px]">
+                <div className="space-y-4 text-[13.5px]">
                   {education.map((edu) => (
                     <div key={edu.id} className="cv-entry">
                       <h3 className="text-[15px] font-bold leading-snug text-neutral-950">

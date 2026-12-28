@@ -1,9 +1,9 @@
 import { useCVStore } from '../../store/useCVStore';
 import { DateRange } from './parts';
+import { Mail, Phone } from 'lucide-react';
 
 /** Papel tintado en todas las páginas impresas. */
 export const PRINT_BACKGROUND = '#f8fafc';
-import { Mail, Phone } from 'lucide-react';
 
 export default function ExecutiveTemplate() {
   const { personalInfo, experience, education, skills } = useCVStore();
@@ -37,55 +37,13 @@ export default function ExecutiveTemplate() {
       </header>
 
       {/* Body */}
-      <div className="flex-1 px-12 pb-12 print:pb-0 grid grid-cols-[2fr_1fr] gap-12 items-start font-sans">
-        {/* Main Column */}
-        <div className="flex flex-col gap-8">
-          {personalInfo.summary && (
-            <section>
-              <h3 className="text-lg font-bold text-slate-800 uppercase tracking-widest mb-4 border-b border-slate-300 pb-2">
-                Resumen Ejecutivo
-              </h3>
-              <p className="text-slate-700 leading-relaxed text-sm text-justify whitespace-pre-line">
-                {personalInfo.summary}
-              </p>
-            </section>
-          )}
-
-          {experience.length > 0 && (
-            <section>
-              <h3 className="text-lg font-bold text-slate-800 uppercase tracking-widest mb-5 border-b border-slate-300 pb-2">
-                Experiencia Profesional
-              </h3>
-              <div className="flex flex-col gap-8">
-                {experience.map((exp) => (
-                  <div key={exp.id} className="cv-entry flex flex-col gap-2">
-                    <div className="flex justify-between items-baseline gap-4">
-                      <h4 className="text-base font-bold text-slate-900">{exp.position}</h4>
-                      <DateRange
-                        start={exp.startDate}
-                        end={exp.endDate}
-                        className="text-sm font-semibold text-slate-500"
-                      />
-                    </div>
-                    <span className="text-sm font-bold text-slate-700">{exp.company}</span>
-                    {exp.description && (
-                      <p className="cv-desc text-sm text-slate-600 leading-relaxed whitespace-pre-line mt-1 pb-1">
-                        {exp.description}
-                      </p>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
-        </div>
-
+      <div className="flex-1 px-12 pb-12 print:pb-0 cv-columns [--cv-side:calc((100%-48px)*0.33333)] [--cv-gap:48px] font-sans">
         {/* Sidebar */}
-        <div className="flex flex-col gap-8">
+        <div className="cv-side space-y-8">
           {skills.length > 0 && (
             <section>
-              <h3 className="text-lg font-bold text-slate-800 uppercase tracking-widest mb-4 border-b border-slate-300 pb-2">
-                Competencias Clave
+              <h3 className="flow-root text-lg font-bold text-slate-800 uppercase tracking-widest mb-4 border-b border-slate-300 pb-2">
+                Competencias
               </h3>
               <div className="flex flex-wrap gap-2">
                 {skills.map((skill, index) => (
@@ -102,10 +60,10 @@ export default function ExecutiveTemplate() {
 
           {education.length > 0 && (
             <section>
-              <h3 className="text-lg font-bold text-slate-800 uppercase tracking-widest mb-4 border-b border-slate-300 pb-2">
+              <h3 className="flow-root text-lg font-bold text-slate-800 uppercase tracking-widest mb-4 border-b border-slate-300 pb-2">
                 Educación
               </h3>
-              <div className="flex flex-col gap-5">
+              <div className="space-y-5">
                 {education.map((edu) => (
                   <div key={edu.id} className="cv-entry flex flex-col gap-1">
                     <h4 className="font-bold text-sm text-slate-900">{edu.degree}</h4>
@@ -113,8 +71,51 @@ export default function ExecutiveTemplate() {
                     <DateRange
                       start={edu.startDate}
                       end={edu.endDate}
-                      className="text-xs font-medium text-slate-400"
+                      className="text-xs font-medium text-slate-500"
                     />
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+        </div>
+
+        {/* Main Column */}
+        <div className="cv-main space-y-8">
+          {personalInfo.summary && (
+            <section>
+              <h3 className="flow-root text-lg font-bold text-slate-800 uppercase tracking-widest mb-4 border-b border-slate-300 pb-2">
+                Resumen Ejecutivo
+              </h3>
+              <p className="text-slate-700 leading-relaxed text-sm whitespace-pre-line">
+                {personalInfo.summary}
+              </p>
+            </section>
+          )}
+
+          {experience.length > 0 && (
+            <section>
+              <h3 className="flow-root text-lg font-bold text-slate-800 uppercase tracking-widest mb-5 border-b border-slate-300 pb-2">
+                Experiencia Profesional
+              </h3>
+              <div className="space-y-8">
+                {experience.map((exp) => (
+                  <div key={exp.id} className="cv-entry">
+                    <div className="flex justify-between items-baseline gap-4">
+                      <h4 className="min-w-0 text-base font-bold text-slate-900">{exp.position}</h4>
+                      <DateRange
+                        start={exp.startDate}
+                        end={exp.endDate}
+                        aside
+                        className="text-sm font-semibold text-slate-500"
+                      />
+                    </div>
+                    <p className="mt-2 text-sm font-bold text-slate-700">{exp.company}</p>
+                    {exp.description && (
+                      <p className="cv-desc text-sm text-slate-600 leading-relaxed whitespace-pre-line mt-3 pb-1">
+                        {exp.description}
+                      </p>
+                    )}
                   </div>
                 ))}
               </div>

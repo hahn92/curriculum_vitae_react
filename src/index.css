@@ -28,6 +28,11 @@
    la anterior medio vacía. Por la misma razón, un registro con descripción (.cv-desc)
    sí puede partirse, pero solo dentro de la descripción y nunca entre la cabecera
    (cargo, empresa, fechas) y sus primeras líneas. */
+/* Un registro sin cargo o sin empresa no deja una línea en blanco en su lugar. */
+.cv-entry :is(h3, h4, p):empty {
+  display: none;
+}
+
 #cv-preview .cv-entry {
   break-inside: avoid;
 }
@@ -41,13 +46,48 @@
   break-after: avoid;
 }
 
-#cv-preview :is(h1, h2, h3, h4, h5) {
+/* Una sección corta de registros sin descripción (hasta 4 estudios) pasa entera a la página
+   siguiente: partida, los últimos quedaban sueltos arriba y sin título. Las más largas sí
+   se parten, para no dejar media página en blanco. */
+#cv-preview section:has(.cv-entry):not(:has(.cv-desc)):not(:has(.cv-entry:nth-child(5))) {
+  break-inside: avoid;
+}
+
+/* Solo si algo sigue al título: en un h3 que cierra su registro, el "avoid" se propaga al
+   registro y a la sección, Chrome no puede cortar entre secciones y el título de la
+   siguiente se queda solo al pie de la página. */
+#cv-preview :is(h1, h2, h3, h4, h5):not(:last-child) {
   break-after: avoid;
 }
 
 #cv-preview p {
   orphans: 3;
   widows: 3;
+}
+
+/* Dos columnas con la lateral sin color de fondo. La plantilla fija --cv-side (ancho de la
+   lateral) y --cv-gap; la lateral va primero en el DOM porque al imprimir es un flotante. */
+.cv-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--cv-side);
+  column-gap: var(--cv-gap);
+  align-items: start;
+}
+
+.cv-columns-left {
+  grid-template-columns: var(--cv-side) minmax(0, 1fr);
+}
+
+.cv-columns > * {
+  grid-row: 1;
+}
+
+.cv-columns:not(.cv-columns-left) > .cv-side {
+  grid-column: 2;
+}
+
+.cv-columns:not(.cv-columns-left) > .cv-main {
+  grid-column: 1;
 }
 
 /* ══════════════════════════════════════
@@ -127,5 +167,32 @@
 
   #cv-preview > * {
     min-height: 0 !important;
+  }
+
+  /* Cuando la experiencia sigue en páginas donde ya no hay lateral (lo decide
+     usePrintColumns antes de imprimir), la lateral flota y el contenido la rodea: esas
+     páginas aprovechan todo el ancho en vez de dejar un tercio de la hoja en blanco. */
+  [data-wrap-columns] .cv-columns {
+    display: block;
+  }
+
+  [data-wrap-columns] .cv-side {
+    float: right;
+    width: var(--cv-side);
+    margin-left: var(--cv-gap);
+  }
+
+  [data-wrap-columns] .cv-columns-left > .cv-side {
+    float: left;
+    margin-left: 0;
+    margin-right: var(--cv-gap);
+  }
+
+  /* El salto forzado alarga el flotante hasta el pie de la página en la que termina; sin él,
+     el texto se ensancharía a mitad de hoja, justo debajo de la lateral. */
+  [data-wrap-columns] .cv-side::after {
+    content: '';
+    display: block;
+    break-before: page;
   }
 }

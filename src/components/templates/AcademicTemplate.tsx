@@ -1,5 +1,5 @@
 import { useCVStore } from '../../store/useCVStore';
-import { DateRange } from './parts';
+import { DateRange, InlineList } from './parts';
 
 export default function AcademicTemplate() {
   const { personalInfo, experience, education, skills } = useCVStore();
@@ -24,7 +24,7 @@ export default function AcademicTemplate() {
         </div>
       </header>
 
-      <div className="flex flex-col gap-10">
+      <div className="space-y-10">
         {/* Resumen Executivo */}
         {personalInfo.summary && (
           <section>
@@ -43,10 +43,10 @@ export default function AcademicTemplate() {
             <h3 className="text-sm font-bold uppercase tracking-widest border-b border-neutral-200 mb-6 pb-1">
               Formación Académica
             </h3>
-            <div className="flex flex-col gap-6">
+            <div className="space-y-6">
               {education.map((edu) => (
-                <div key={edu.id} className="cv-entry grid grid-cols-[136px_1fr] gap-8">
-                  <span className="text-sm font-bold text-neutral-500 italic">
+                <div key={edu.id} className="cv-entry grid grid-cols-[150px_1fr] gap-6">
+                  <span className="text-[13px] font-bold text-neutral-500 italic">
                     <DateRange start={edu.startDate} end={edu.endDate} />
                   </span>
                   <div className="flex flex-col">
@@ -65,10 +65,10 @@ export default function AcademicTemplate() {
             <h3 className="text-sm font-bold uppercase tracking-widest border-b border-neutral-200 mb-6 pb-1">
               Experiencia Relevante
             </h3>
-            <div className="flex flex-col gap-8">
+            <div className="space-y-8">
               {experience.map((exp) => (
-                <div key={exp.id} className="cv-entry grid grid-cols-[136px_1fr] gap-8">
-                  <span className="text-sm font-bold text-neutral-500 italic">
+                <div key={exp.id} className="cv-entry grid grid-cols-[150px_1fr] gap-6">
+                  <span className="text-[13px] font-bold text-neutral-500 italic">
                     <DateRange start={exp.startDate} end={exp.endDate} />
                   </span>
                   <div className="flex flex-col gap-2">
@@ -96,7 +96,9 @@ export default function AcademicTemplate() {
             <h3 className="text-sm font-bold uppercase tracking-widest border-b border-neutral-200 mb-4 pb-1">
               Habilidades y Especialidades
             </h3>
-            <p className="text-sm leading-relaxed text-neutral-800">{skills.join(' • ')}</p>
+            <p className="text-sm leading-relaxed text-neutral-800">
+              <InlineList items={skills} separator="•" keepTogether />
+            </p>
           </section>
         )}
       </div>

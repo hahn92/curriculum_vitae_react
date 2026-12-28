@@ -9,7 +9,9 @@ import CompactTemplate from './CompactTemplate';
 import ExecutiveTemplate, {
   PRINT_BACKGROUND as executivePrintBackground,
 } from './ExecutiveTemplate';
-import DeveloperTemplate from './DeveloperTemplate';
+import DeveloperTemplate, {
+  PRINT_BACKGROUND as developerPrintBackground,
+} from './DeveloperTemplate';
 import ElegantTemplate from './ElegantTemplate';
 import TimelineTemplate from './TimelineTemplate';
 import CorporateTemplate, {
@@ -24,6 +26,22 @@ import CardsTemplate, { PRINT_BACKGROUND as cardsPrintBackground } from './Cards
 import EditorialTemplate from './EditorialTemplate';
 import SwissTemplate from './SwissTemplate';
 import CoralTemplate from './CoralTemplate';
+import ConsultingTemplate from './ConsultingTemplate';
+import MilestonesTemplate from './MilestonesTemplate';
+import SpineTemplate, { PRINT_BACKGROUND as spinePrintBackground } from './SpineTemplate';
+import MidnightTemplate, { PRINT_BACKGROUND as midnightPrintBackground } from './MidnightTemplate';
+import BotanicalTemplate, {
+  PRINT_BACKGROUND as botanicalPrintBackground,
+} from './BotanicalTemplate';
+import BauhausTemplate from './BauhausTemplate';
+import DecoTemplate, { PRINT_BACKGROUND as decoPrintBackground } from './DecoTemplate';
+import TypewriterTemplate, {
+  PRINT_BACKGROUND as typewriterPrintBackground,
+} from './TypewriterTemplate';
+import PastelTemplate from './PastelTemplate';
+import BlueprintTemplate, {
+  PRINT_BACKGROUND as blueprintPrintBackground,
+} from './BlueprintTemplate';
 import type { ComponentType } from 'react';
 
 export interface TemplateDefinition {
@@ -96,6 +114,7 @@ export const templates: TemplateDefinition[] = [
     name: 'Terminal Tech',
     component: DeveloperTemplate,
     thumbnailColor: 'bg-zinc-950 border border-emerald-500',
+    printBackground: developerPrintBackground,
     description: 'Estética de código monoespaciada con acentos verdes para perfiles de TI.',
   },
   {
@@ -187,8 +206,90 @@ export const templates: TemplateDefinition[] = [
     id: 'coral',
     name: 'Coral',
     component: CoralTemplate,
-    thumbnailColor: 'bg-gradient-to-r from-orange-500 to-rose-500',
+    thumbnailColor: 'bg-gradient-to-r from-[#d4430c] to-rose-600',
     description: 'Banda en degradado coral, iniciales destacadas e iconos en cada sección.',
+  },
+  {
+    id: 'consulting',
+    name: 'Consultoría Clásica',
+    component: ConsultingTemplate,
+    thumbnailColor: 'bg-white border-y-4 border-neutral-800',
+    description:
+      'Una columna densa en Times, con la empresa por delante: el formato de banca, derecho y consultoría.',
+  },
+  {
+    id: 'milestones',
+    name: 'Hitos Numerados',
+    component: MilestonesTemplate,
+    thumbnailColor: 'bg-violet-600',
+    description:
+      'Cada puesto numerado en grande sobre blanco. Directo, moderno y fácil de recorrer.',
+  },
+  {
+    id: 'spine',
+    name: 'Lomo de Libro',
+    component: SpineTemplate,
+    thumbnailColor: 'bg-[#12343b]',
+    printBackground: spinePrintBackground,
+    description:
+      'Un lomo petróleo con tus iniciales recorre todas las páginas, con detalles en cobre.',
+  },
+  {
+    id: 'midnight',
+    name: 'Medianoche',
+    component: MidnightTemplate,
+    thumbnailColor: 'bg-[#0f1729]',
+    printBackground: midnightPrintBackground,
+    description:
+      'Hoja azul noche con titulares Didot y acentos dorados. Pensada para leer en pantalla.',
+  },
+  {
+    id: 'botanical',
+    name: 'Botánico',
+    component: BotanicalTemplate,
+    thumbnailColor: 'bg-[#cbd8c3]',
+    printBackground: botanicalPrintBackground,
+    description:
+      'Una rama ilustrada en la esquina, serif cálida y verdes suaves para perfiles cercanos.',
+  },
+  {
+    id: 'bauhaus',
+    name: 'Bauhaus',
+    component: BauhausTemplate,
+    thumbnailColor: 'bg-[#f2b61c]',
+    description: 'Composición geométrica en rojo, azul y amarillo con tipografía Futura.',
+  },
+  {
+    id: 'deco',
+    name: 'Art Déco',
+    component: DecoTemplate,
+    thumbnailColor: 'bg-[#e8dcb8]',
+    printBackground: decoPrintBackground,
+    description: 'Abanico dorado, mayúsculas espaciadas y filetes dobles sobre papel marfil.',
+  },
+  {
+    id: 'typewriter',
+    name: 'Máquina de Escribir',
+    component: TypewriterTemplate,
+    thumbnailColor: 'bg-[#efe4c8]',
+    printBackground: typewriterPrintBackground,
+    description:
+      'Papel crema, tipografía de máquina y puntos guía hasta las fechas, como un índice.',
+  },
+  {
+    id: 'pastel',
+    name: 'Bloques Pastel',
+    component: PastelTemplate,
+    thumbnailColor: 'bg-[#e4dcf7]',
+    description: 'Cada sección en un bloque de color suave: amable y muy fácil de ojear.',
+  },
+  {
+    id: 'blueprint',
+    name: 'Plano Técnico',
+    component: BlueprintTemplate,
+    thumbnailColor: 'bg-[#dbe8f7] border border-[#2563a8]',
+    printBackground: blueprintPrintBackground,
+    description: 'Papel milimetrado, cajetín y letra monoespaciada para ingeniería y arquitectura.',
   },
 ];
 
@@ -212,4 +313,14 @@ export type TemplateId =
   | 'cards'
   | 'editorial'
   | 'swiss'
-  | 'coral';
+  | 'coral'
+  | 'consulting'
+  | 'milestones'
+  | 'spine'
+  | 'midnight'
+  | 'botanical'
+  | 'bauhaus'
+  | 'deco'
+  | 'typewriter'
+  | 'pastel'
+  | 'blueprint';

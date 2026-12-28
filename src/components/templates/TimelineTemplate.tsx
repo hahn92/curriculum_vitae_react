@@ -21,12 +21,12 @@ function TimelineItem({
   children: ReactNode;
 }) {
   return (
-    <div className="cv-entry grid grid-cols-[112px_1fr]">
+    <div className="cv-entry group grid grid-cols-[142px_1fr]">
       <div className="pr-5 pt-px text-right text-[12px] font-semibold leading-5 text-teal-700">
-        {start && <div>{start}</div>}
-        {end && <div className="text-slate-400">{end}</div>}
+        {start.trim() && <div>{start}</div>}
+        {end.trim() && <div className="text-slate-500">{end}</div>}
       </div>
-      <div className="relative border-l-2 border-teal-100 pl-6 pb-7">
+      <div className="relative border-l-2 border-teal-100 pl-6 pb-7 group-last:pb-0">
         <span className="absolute -left-[7px] top-1 h-3 w-3 rounded-full border-2 border-teal-600 bg-white" />
         {children}
       </div>
@@ -62,7 +62,7 @@ export default function TimelineTemplate() {
         </div>
       </header>
 
-      <div className="flex-1 px-12 pt-9 pb-12 print:pb-0 flex flex-col gap-9">
+      <div className="flex-1 px-12 pt-9 pb-12 print:pb-0 space-y-9">
         {personalInfo.summary && (
           <section>
             <SectionTitle>Perfil</SectionTitle>
@@ -113,9 +113,9 @@ export default function TimelineTemplate() {
           <section>
             <SectionTitle>Habilidades</SectionTitle>
             <div className="flex flex-wrap gap-2">
-              {skills.map((skill) => (
+              {skills.map((skill, index) => (
                 <span
-                  key={skill}
+                  key={index}
                   className="rounded-full bg-teal-50 px-3 py-1 text-[12.5px] font-medium text-teal-800"
                 >
                   {skill}

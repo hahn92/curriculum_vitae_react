@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { useCVStore } from '../../store/useCVStore';
 import { Mail, Phone } from 'lucide-react';
-import { DateRange } from './parts';
+import { DateRange, Email } from './parts';
 import { getInitials } from './utils';
 
 const SIDEBAR_WIDTH = 255;
@@ -31,11 +31,11 @@ export default function EmeraldTemplate() {
   const { personalInfo, experience, education, skills } = useCVStore();
 
   return (
-    <div className="w-full min-h-full flex bg-white text-slate-700 font-sans">
+    <div className="w-full min-h-full flex bg-white print:bg-transparent text-slate-700 font-sans">
       {/* Barra lateral con identidad, contacto, habilidades y estudios */}
       <aside
         style={{ width: SIDEBAR_WIDTH }}
-        className="shrink-0 bg-emerald-900 px-8 pt-12 pb-10 print:pb-0 flex flex-col gap-9 text-emerald-50"
+        className="shrink-0 bg-emerald-900 print:bg-transparent px-8 pt-12 pb-10 print:pb-0 space-y-9 text-emerald-50"
       >
         <div>
           <div className="mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-emerald-50 text-[26px] font-bold text-emerald-900">
@@ -56,7 +56,9 @@ export default function EmeraldTemplate() {
               {personalInfo.email && (
                 <p className="flex items-start gap-2">
                   <Mail className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-300" />
-                  <span className="min-w-0">{personalInfo.email}</span>
+                  <span className="min-w-0">
+                    <Email address={personalInfo.email} />
+                  </span>
                 </p>
               )}
               {personalInfo.phone && (
@@ -73,10 +75,10 @@ export default function EmeraldTemplate() {
           <section>
             <SideTitle>Habilidades</SideTitle>
             <div className="flex flex-wrap gap-1.5">
-              {skills.map((skill) => (
+              {skills.map((skill, index) => (
                 <span
-                  key={skill}
-                  className="rounded bg-emerald-800 px-2 py-0.5 text-[12px] text-emerald-50 ring-1 ring-emerald-700"
+                  key={index}
+                  className="rounded bg-emerald-800 px-2 py-0.5 text-[12px] text-emerald-50"
                 >
                   {skill}
                 </span>
@@ -88,7 +90,7 @@ export default function EmeraldTemplate() {
         {education.length > 0 && (
           <section>
             <SideTitle>Educación</SideTitle>
-            <div className="flex flex-col gap-4 text-[12.5px]">
+            <div className="space-y-4 text-[12.5px]">
               {education.map((edu) => (
                 <div key={edu.id} className="cv-entry">
                   <h3 className="font-semibold leading-snug text-white">{edu.degree}</h3>
@@ -105,7 +107,7 @@ export default function EmeraldTemplate() {
         )}
       </aside>
 
-      <main className="flex-1 min-w-0 px-11 pt-12 pb-10 print:pb-0 flex flex-col gap-9">
+      <main className="flex-1 min-w-0 px-11 pt-12 pb-10 print:pb-0 space-y-9">
         {personalInfo.summary && (
           <section>
             <MainTitle>Perfil</MainTitle>
@@ -118,14 +120,15 @@ export default function EmeraldTemplate() {
         {experience.length > 0 && (
           <section>
             <MainTitle>Experiencia Profesional</MainTitle>
-            <div className="flex flex-col gap-6">
+            <div className="space-y-6">
               {experience.map((exp) => (
                 <article key={exp.id} className="cv-entry">
                   <div className="flex justify-between items-baseline gap-4">
-                    <h3 className="text-[16px] font-bold text-slate-900">{exp.position}</h3>
+                    <h3 className="min-w-0 text-[16px] font-bold text-slate-900">{exp.position}</h3>
                     <DateRange
                       start={exp.startDate}
                       end={exp.endDate}
+                      aside
                       className="text-[12px] font-semibold text-emerald-700"
                     />
                   </div>

@@ -88,10 +88,8 @@ export default function TemplateSelector({ isOpen, onClose }: TemplateSelectorPr
 
                 {/* Info de la Plantilla */}
                 <div className="p-6 bg-white dark:bg-neutral-900 flex-1 flex flex-col gap-2">
-                  <h3 className="font-bold text-lg text-neutral-900 dark:text-white capitalize">
-                    {t.name}
-                  </h3>
-                  <p className="text-sm text-neutral-500 leading-relaxed line-clamp-2 italic">
+                  <h3 className="font-bold text-lg text-neutral-900 dark:text-white">{t.name}</h3>
+                  <p className="text-sm text-neutral-500 leading-relaxed line-clamp-3 italic">
                     {t.description}
                   </p>
                 </div>

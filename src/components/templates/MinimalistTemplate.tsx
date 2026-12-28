@@ -32,34 +32,32 @@ export default function MinimalistTemplate() {
       </header>
 
       {/* Layout de 1 columna */}
-      <div className="flex flex-col gap-12 max-w-3xl mx-auto w-full">
+      <div className="space-y-12 max-w-3xl mx-auto w-full">
         {personalInfo.summary && (
           <section>
-            <h3 className="text-xs font-bold text-neutral-400 uppercase tracking-[0.3em] mb-4">
+            <h3 className="text-xs font-bold text-neutral-500 uppercase tracking-[0.3em] mb-4">
               Acerca de mí
             </h3>
             <p className="text-neutral-700 leading-relaxed text-base italic whitespace-pre-line">
-              "{personalInfo.summary}"
+              {personalInfo.summary}
             </p>
           </section>
         )}
 
         {experience.length > 0 && (
           <section>
-            <h3 className="text-xs font-bold text-neutral-400 uppercase tracking-[0.3em] mb-6">
+            <h3 className="text-xs font-bold text-neutral-500 uppercase tracking-[0.3em] mb-6">
               Experiencia Profesional
             </h3>
-            <ul className="flex flex-col gap-10">
+            <ul className="space-y-10">
               {experience.map((exp) => (
-                <li key={exp.id} className="cv-entry flex gap-8">
-                  <span className="text-xs font-bold text-neutral-400 mt-1 uppercase w-[120px] shrink-0">
+                <li key={exp.id} className="cv-entry flex gap-6">
+                  <span className="text-xs font-bold text-neutral-500 mt-1.5 w-[140px] shrink-0">
                     <DateRange start={exp.startDate} end={exp.endDate} />
                   </span>
-                  <div className="flex flex-col gap-2 flex-1">
+                  <div className="flex min-w-0 flex-1 flex-col gap-2">
                     <h4 className="text-xl font-medium text-neutral-900">{exp.position}</h4>
-                    <span className="text-base font-medium text-neutral-500 italic">
-                      {exp.company}
-                    </span>
+                    <p className="text-base font-medium text-neutral-500 italic">{exp.company}</p>
                     {exp.description && (
                       <p className="cv-desc text-neutral-600 leading-relaxed text-sm mt-1 whitespace-pre-line">
                         {exp.description}
@@ -77,10 +75,10 @@ export default function MinimalistTemplate() {
             <div className="grid grid-cols-2 gap-12 items-start">
               {education.length > 0 && (
                 <article>
-                  <h3 className="text-xs font-bold text-neutral-400 uppercase tracking-[0.3em] mb-6">
+                  <h3 className="text-xs font-bold text-neutral-500 uppercase tracking-[0.3em] mb-6">
                     Formación
                   </h3>
-                  <ul className="flex flex-col gap-6">
+                  <ul className="space-y-6">
                     {education.map((edu) => (
                       <li key={edu.id} className="cv-entry flex flex-col gap-1">
                         <h4 className="text-base font-bold text-neutral-900">{edu.degree}</h4>
@@ -88,7 +86,7 @@ export default function MinimalistTemplate() {
                         <DateRange
                           start={edu.startDate}
                           end={edu.endDate}
-                          className="text-xs font-medium text-neutral-400 mt-1"
+                          className="text-xs font-medium text-neutral-500 mt-1"
                         />
                       </li>
                     ))}
@@ -98,7 +96,7 @@ export default function MinimalistTemplate() {
 
               {skills.length > 0 && (
                 <article>
-                  <h3 className="text-xs font-bold text-neutral-400 uppercase tracking-[0.3em] mb-6">
+                  <h3 className="text-xs font-bold text-neutral-500 uppercase tracking-[0.3em] mb-6">
                     Habilidades
                   </h3>
                   <ul className="flex flex-wrap gap-x-6 gap-y-3">

@@ -26,7 +26,7 @@ export default function AtsTemplate() {
         {contact.length > 0 && <p className="mt-1">{contact.join(' | ')}</p>}
       </header>
 
-      <div className="mt-6 flex flex-col gap-6">
+      <div className="mt-6 space-y-6">
         {personalInfo.summary && (
           <section>
             <SectionTitle>Resumen profesional</SectionTitle>
@@ -37,7 +37,7 @@ export default function AtsTemplate() {
         {experience.length > 0 && (
           <section>
             <SectionTitle>Experiencia laboral</SectionTitle>
-            <div className="flex flex-col gap-4">
+            <div className="space-y-4">
               {experience.map((exp) => {
                 const dates = formatDateRange(exp.startDate, exp.endDate);
                 return (
@@ -61,7 +61,7 @@ export default function AtsTemplate() {
         {education.length > 0 && (
           <section>
             <SectionTitle>Educación</SectionTitle>
-            <div className="flex flex-col gap-3">
+            <div className="space-y-3">
               {education.map((edu) => {
                 const dates = formatDateRange(edu.startDate, edu.endDate);
                 return (

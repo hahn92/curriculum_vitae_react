@@ -2,12 +2,18 @@ import type { ReactNode } from 'react';
 import { useCVStore } from '../../store/useCVStore';
 import { DateRange } from './parts';
 
-/** Fila de la retícula: etiqueta de sección a la izquierda, contenido a la derecha. */
+/**
+ * Fila de la retícula: etiqueta de sección a la izquierda, contenido a la derecha. La
+ * etiqueta va en posición absoluta y no en un grid: si el contenido saltaba de página, el
+ * grid dejaba el filete superior solo al pie de la anterior.
+ */
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <section className="grid grid-cols-[150px_1fr] gap-8 border-t-2 border-neutral-900 pt-4">
-      <h2 className="text-[13px] font-bold text-red-600">{label}</h2>
-      <div className="min-w-0">{children}</div>
+    <section className="relative border-t-2 border-neutral-900 pt-4 pl-[182px]">
+      <h2 className="absolute left-0 top-4 w-[150px] text-[13px] font-bold text-red-600">
+        {label}
+      </h2>
+      {children}
     </section>
   );
 }
@@ -16,7 +22,7 @@ export default function SwissTemplate() {
   const { personalInfo, experience, education, skills } = useCVStore();
 
   return (
-    <div className="w-full min-h-full flex flex-col gap-9 bg-white px-12 pt-12 pb-12 print:pb-0 text-neutral-900 font-['Helvetica_Neue',Helvetica,Arial,sans-serif]">
+    <div className="w-full min-h-full space-y-9 bg-white px-12 pt-12 pb-12 print:pb-0 text-neutral-900 font-['Helvetica_Neue',Helvetica,Arial,sans-serif]">
       <header className="grid grid-cols-[150px_1fr] gap-8">
         <div className="h-12 w-12 bg-red-600" />
         <div className="min-w-0">
@@ -53,13 +59,13 @@ export default function SwissTemplate() {
 
       {experience.length > 0 && (
         <Row label="Experiencia">
-          <div className="flex flex-col gap-6">
+          <div className="space-y-6">
             {experience.map((exp) => (
               <article key={exp.id} className="cv-entry">
                 <DateRange
                   start={exp.startDate}
                   end={exp.endDate}
-                  className="block text-[12px] font-bold text-neutral-400"
+                  className="block text-[12px] font-bold text-neutral-500"
                 />
                 <h3 className="text-[16px] font-bold leading-snug">{exp.position}</h3>
                 <p className="text-[14px] text-neutral-500">{exp.company}</p>
@@ -82,7 +88,7 @@ export default function SwissTemplate() {
                 <DateRange
                   start={edu.startDate}
                   end={edu.endDate}
-                  className="block text-[12px] font-bold text-neutral-400"
+                  className="block text-[12px] font-bold text-neutral-500"
                 />
                 <h3 className="text-[14.5px] font-bold leading-snug">{edu.degree}</h3>
                 <p className="text-[13.5px] text-neutral-500">{edu.institution}</p>
@@ -95,8 +101,8 @@ export default function SwissTemplate() {
       {skills.length > 0 && (
         <Row label="Habilidades">
           <ul className="grid grid-cols-3 gap-x-6 gap-y-1.5 text-[13.5px]">
-            {skills.map((skill) => (
-              <li key={skill}>{skill}</li>
+            {skills.map((skill, index) => (
+              <li key={index}>{skill}</li>
             ))}
           </ul>
         </Row>

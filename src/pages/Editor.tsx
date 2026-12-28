@@ -3,6 +3,7 @@ import { useCVStore } from '../store/useCVStore';
 import EditorForm from '../components/EditorForm';
 import { Download, Loader2 } from 'lucide-react';
 import { usePdfDownload } from '../hooks/usePdfDownload';
+import { usePrintColumns } from '../hooks/usePrintColumns';
 import { templates } from '../components/templates';
 import { PAPERS, paperWidthPx } from '../paper';
 
@@ -11,7 +12,9 @@ export default function Editor() {
   const paper = PAPERS[paperId];
   const sheetWidthPx = paperWidthPx(paper);
   const mainRef = useRef<HTMLElement>(null);
+  const sheetRef = useRef<HTMLDivElement>(null);
   const [previewZoom, setPreviewZoom] = useState(1);
+  usePrintColumns(sheetRef, paper);
 
   const candidateName = personalInfo.name
     ? personalInfo.name.replace(/\s+/g, '_').toLowerCase()
@@ -73,6 +76,7 @@ export default function Editor() {
       >
         {/* Hoja con el tamaño del papel elegido */}
         <div
+          ref={sheetRef}
           id="cv-preview"
           style={{
             zoom: previewZoom,

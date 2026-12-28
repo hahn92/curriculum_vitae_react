@@ -39,7 +39,7 @@ export default function MonogramTemplate() {
         </div>
       </header>
 
-      <div className="mt-9 flex flex-col gap-9">
+      <div className="mt-9 space-y-9">
         {personalInfo.summary && (
           <section>
             <SectionTitle>Perfil</SectionTitle>
@@ -52,16 +52,17 @@ export default function MonogramTemplate() {
         {experience.length > 0 && (
           <section>
             <SectionTitle>Experiencia</SectionTitle>
-            <div className="flex flex-col gap-6">
+            <div className="space-y-6">
               {experience.map((exp) => (
                 <article key={exp.id} className="cv-entry">
                   <div className="flex justify-between items-baseline gap-6">
-                    <h3 className="font-['Georgia','Cambria',serif] text-[17px] text-neutral-900">
+                    <h3 className="min-w-0 font-['Georgia','Cambria',serif] text-[17px] text-neutral-900">
                       {exp.position}
                     </h3>
                     <DateRange
                       start={exp.startDate}
                       end={exp.endDate}
+                      aside
                       className="text-[12.5px] font-medium text-purple-800"
                     />
                   </div>
@@ -84,7 +85,7 @@ export default function MonogramTemplate() {
             {education.length > 0 && (
               <section>
                 <SectionTitle>Formación</SectionTitle>
-                <div className="flex flex-col gap-4 text-[13.5px]">
+                <div className="space-y-4 text-[13.5px]">
                   {education.map((edu) => (
                     <div key={edu.id} className="cv-entry">
                       <h3 className="font-['Georgia','Cambria',serif] text-[15px] leading-snug text-neutral-900">
@@ -106,9 +107,9 @@ export default function MonogramTemplate() {
               <section>
                 <SectionTitle>Habilidades</SectionTitle>
                 <div className="flex flex-wrap gap-2">
-                  {skills.map((skill) => (
+                  {skills.map((skill, index) => (
                     <span
-                      key={skill}
+                      key={index}
                       className="rounded-md border border-purple-200 bg-purple-50 px-2.5 py-1 text-[12.5px] text-purple-900"
                     >
                       {skill}

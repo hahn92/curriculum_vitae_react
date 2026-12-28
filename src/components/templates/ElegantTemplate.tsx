@@ -34,7 +34,7 @@ export default function ElegantTemplate() {
         <div className="mt-7 border-t-[3px] border-double border-stone-400" />
       </header>
 
-      <div className="mt-9 flex flex-col gap-9">
+      <div className="mt-9 space-y-9">
         {personalInfo.summary && (
           <section>
             <SectionTitle>Perfil</SectionTitle>
@@ -47,14 +47,17 @@ export default function ElegantTemplate() {
         {experience.length > 0 && (
           <section>
             <SectionTitle>Experiencia</SectionTitle>
-            <div className="flex flex-col gap-6">
+            <div className="space-y-6">
               {experience.map((exp) => (
                 <article key={exp.id} className="cv-entry">
                   <div className="flex justify-between items-baseline gap-6">
-                    <h3 className="text-[16.5px] font-semibold text-stone-900">{exp.position}</h3>
+                    <h3 className="min-w-0 text-[16.5px] font-semibold text-stone-900">
+                      {exp.position}
+                    </h3>
                     <DateRange
                       start={exp.startDate}
                       end={exp.endDate}
+                      aside
                       className="text-[13px] italic text-stone-500"
                     />
                   </div>
@@ -73,7 +76,7 @@ export default function ElegantTemplate() {
         {education.length > 0 && (
           <section>
             <SectionTitle>Formación</SectionTitle>
-            <div className="flex flex-col gap-4">
+            <div className="space-y-4">
               {education.map((edu) => (
                 <article
                   key={edu.id}
@@ -86,6 +89,7 @@ export default function ElegantTemplate() {
                   <DateRange
                     start={edu.startDate}
                     end={edu.endDate}
+                    aside
                     className="text-[13px] italic text-stone-500"
                   />
                 </article>

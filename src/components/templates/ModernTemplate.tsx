@@ -34,54 +34,12 @@ export default function ModernTemplate() {
       </header>
 
       {/* Body - 2 columnas */}
-      <div className="flex-1 p-10 print:pb-0 grid grid-cols-[2fr_1fr] gap-10 items-start">
-        {/* Columna Principal */}
-        <div className="flex flex-col gap-8">
-          {personalInfo.summary && (
-            <section>
-              <h3 className="text-lg font-bold text-neutral-900 uppercase tracking-widest mb-3 border-b-2 border-neutral-200 pb-2">
-                Perfil Profesional
-              </h3>
-              <p className="text-neutral-700 leading-relaxed text-sm text-justify whitespace-pre-line">
-                {personalInfo.summary}
-              </p>
-            </section>
-          )}
-
-          {experience.length > 0 && (
-            <section>
-              <h3 className="text-lg font-bold text-neutral-900 uppercase tracking-widest mb-4 border-b-2 border-neutral-200 pb-2">
-                Experiencia
-              </h3>
-              <div className="flex flex-col gap-6">
-                {experience.map((exp) => (
-                  <div key={exp.id} className="cv-entry flex flex-col gap-1">
-                    <div className="flex justify-between items-baseline">
-                      <h4 className="font-bold text-neutral-900">{exp.position}</h4>
-                      <DateRange
-                        start={exp.startDate}
-                        end={exp.endDate}
-                        className="text-xs font-semibold text-neutral-500 ml-2 shrink-0"
-                      />
-                    </div>
-                    <span className="text-sm font-medium text-indigo-600 pb-1">{exp.company}</span>
-                    {exp.description && (
-                      <p className="cv-desc text-sm text-neutral-600 leading-relaxed whitespace-pre-line">
-                        {exp.description}
-                      </p>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
-        </div>
-
+      <div className="flex-1 p-10 print:pb-0 cv-columns [--cv-side:calc((100%-40px)*0.33333)] [--cv-gap:40px]">
         {/* Columna Secundaria */}
-        <div className="flex flex-col gap-8">
+        <div className="cv-side space-y-8">
           {skills.length > 0 && (
             <section>
-              <h3 className="text-lg font-bold text-neutral-900 uppercase tracking-widest mb-4 border-b-2 border-neutral-200 pb-2">
+              <h3 className="flow-root text-lg font-bold text-neutral-900 uppercase tracking-widest mb-4 border-b-2 border-neutral-200 pb-2">
                 Habilidades
               </h3>
               <div className="flex flex-col gap-2">
@@ -99,10 +57,10 @@ export default function ModernTemplate() {
 
           {education.length > 0 && (
             <section>
-              <h3 className="text-lg font-bold text-neutral-900 uppercase tracking-widest mb-4 border-b-2 border-neutral-200 pb-2">
+              <h3 className="flow-root text-lg font-bold text-neutral-900 uppercase tracking-widest mb-4 border-b-2 border-neutral-200 pb-2">
                 Educación
               </h3>
-              <div className="flex flex-col gap-5">
+              <div className="space-y-5">
                 {education.map((edu) => (
                   <div key={edu.id} className="cv-entry flex flex-col gap-0.5">
                     <h4 className="font-bold text-sm text-neutral-900 leading-snug">
@@ -114,6 +72,49 @@ export default function ModernTemplate() {
                       end={edu.endDate}
                       className="text-xs font-medium text-neutral-500 mt-0.5"
                     />
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+        </div>
+
+        {/* Columna Principal */}
+        <div className="cv-main space-y-8">
+          {personalInfo.summary && (
+            <section>
+              <h3 className="flow-root text-lg font-bold text-neutral-900 uppercase tracking-widest mb-3 border-b-2 border-neutral-200 pb-2">
+                Perfil Profesional
+              </h3>
+              <p className="text-neutral-700 leading-relaxed text-sm whitespace-pre-line">
+                {personalInfo.summary}
+              </p>
+            </section>
+          )}
+
+          {experience.length > 0 && (
+            <section>
+              <h3 className="flow-root text-lg font-bold text-neutral-900 uppercase tracking-widest mb-4 border-b-2 border-neutral-200 pb-2">
+                Experiencia
+              </h3>
+              <div className="space-y-6">
+                {experience.map((exp) => (
+                  <div key={exp.id} className="cv-entry">
+                    <div className="flex justify-between items-baseline gap-4">
+                      <h4 className="min-w-0 font-bold text-neutral-900">{exp.position}</h4>
+                      <DateRange
+                        start={exp.startDate}
+                        end={exp.endDate}
+                        aside
+                        className="text-xs font-semibold text-neutral-500"
+                      />
+                    </div>
+                    <p className="mt-1 text-sm font-medium text-indigo-600">{exp.company}</p>
+                    {exp.description && (
+                      <p className="cv-desc mt-2 text-sm text-neutral-600 leading-relaxed whitespace-pre-line">
+                        {exp.description}
+                      </p>
+                    )}
                   </div>
                 ))}
               </div>
